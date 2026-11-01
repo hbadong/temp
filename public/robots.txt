@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /jieguo/
+Disallow: /pay/
+Disallow: /search/
+
+Sitemap: /sitemap.xml

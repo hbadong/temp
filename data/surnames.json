@@ -1,0 +1,821 @@
+[
+  {
+    "surname": "丁",
+    "pinyin": "dīng",
+    "type": 1,
+    "strokes": 2
+  },
+  {
+    "surname": "万",
+    "pinyin": "wàn",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "严",
+    "pinyin": "yán",
+    "type": 1,
+    "strokes": 20
+  },
+  {
+    "surname": "于",
+    "pinyin": "yú",
+    "type": 1,
+    "strokes": 3
+  },
+  {
+    "surname": "任",
+    "pinyin": "rén",
+    "type": 1,
+    "strokes": 6
+  },
+  {
+    "surname": "何",
+    "pinyin": "hé",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "余",
+    "pinyin": "yú",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "侯",
+    "pinyin": "hóu",
+    "type": 1,
+    "strokes": 9
+  },
+  {
+    "surname": "傅",
+    "pinyin": "fù",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "冯",
+    "pinyin": "féng",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "刘",
+    "pinyin": "liú",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "华",
+    "pinyin": "huà",
+    "type": 1,
+    "strokes": 14
+  },
+  {
+    "surname": "卜",
+    "pinyin": "bǔ",
+    "type": 1,
+    "strokes": 2
+  },
+  {
+    "surname": "卢",
+    "pinyin": "lú",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "史",
+    "pinyin": "shǐ",
+    "type": 1,
+    "strokes": 5
+  },
+  {
+    "surname": "叶",
+    "pinyin": "yè",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "向",
+    "pinyin": "xiàng",
+    "type": 1,
+    "strokes": 6
+  },
+  {
+    "surname": "吕",
+    "pinyin": "lǚ",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "吴",
+    "pinyin": "wú",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "周",
+    "pinyin": "zhōu",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "唐",
+    "pinyin": "táng",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "夏",
+    "pinyin": "xià",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "姚",
+    "pinyin": "yáo",
+    "type": 1,
+    "strokes": 9
+  },
+  {
+    "surname": "姜",
+    "pinyin": "jiāng",
+    "type": 1,
+    "strokes": 9
+  },
+  {
+    "surname": "孔",
+    "pinyin": "kǒng",
+    "type": 1,
+    "strokes": 4
+  },
+  {
+    "surname": "孙",
+    "pinyin": "sūn",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "孟",
+    "pinyin": "mèng",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "宋",
+    "pinyin": "sòng",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "尹",
+    "pinyin": "yǐn",
+    "type": 1,
+    "strokes": 4
+  },
+  {
+    "surname": "崔",
+    "pinyin": "cuī",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "常",
+    "pinyin": "cháng",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "庄",
+    "pinyin": "zhuāng",
+    "type": 1,
+    "strokes": 13
+  },
+  {
+    "surname": "庞",
+    "pinyin": "páng",
+    "type": 1,
+    "strokes": 19
+  },
+  {
+    "surname": "康",
+    "pinyin": "kāng",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "廖",
+    "pinyin": "liào",
+    "type": 1,
+    "strokes": 14
+  },
+  {
+    "surname": "张",
+    "pinyin": "zhāng",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "彭",
+    "pinyin": "péng",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "徐",
+    "pinyin": "xú",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "戴",
+    "pinyin": "dài",
+    "type": 1,
+    "strokes": 18
+  },
+  {
+    "surname": "方",
+    "pinyin": "fāng",
+    "type": 1,
+    "strokes": 4
+  },
+  {
+    "surname": "曹",
+    "pinyin": "cáo",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "曾",
+    "pinyin": "zēng",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "朱",
+    "pinyin": "zhū",
+    "type": 1,
+    "strokes": 6
+  },
+  {
+    "surname": "李",
+    "pinyin": "lǐ",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "杜",
+    "pinyin": "dù",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "杨",
+    "pinyin": "yáng",
+    "type": 1,
+    "strokes": 13
+  },
+  {
+    "surname": "林",
+    "pinyin": "lín",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "梁",
+    "pinyin": "liáng",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "欧",
+    "pinyin": "ōu",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "武",
+    "pinyin": "wǔ",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "段",
+    "pinyin": "duàn",
+    "type": 1,
+    "strokes": 9
+  },
+  {
+    "surname": "毛",
+    "pinyin": "máo",
+    "type": 1,
+    "strokes": 4
+  },
+  {
+    "surname": "江",
+    "pinyin": "jiāng",
+    "type": 1,
+    "strokes": 7
+  },
+  {
+    "surname": "汤",
+    "pinyin": "tāng",
+    "type": 1,
+    "strokes": 13
+  },
+  {
+    "surname": "汪",
+    "pinyin": "wāng",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "沈",
+    "pinyin": "shěn",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "熊",
+    "pinyin": "xióng",
+    "type": 1,
+    "strokes": 14
+  },
+  {
+    "surname": "王",
+    "pinyin": "wáng",
+    "type": 1,
+    "strokes": 4
+  },
+  {
+    "surname": "田",
+    "pinyin": "tián",
+    "type": 1,
+    "strokes": 5
+  },
+  {
+    "surname": "白",
+    "pinyin": "bái",
+    "type": 1,
+    "strokes": 5
+  },
+  {
+    "surname": "石",
+    "pinyin": "shí",
+    "type": 1,
+    "strokes": 5
+  },
+  {
+    "surname": "秦",
+    "pinyin": "qín",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "程",
+    "pinyin": "chéng",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "罗",
+    "pinyin": "luó",
+    "type": 1,
+    "strokes": 20
+  },
+  {
+    "surname": "胡",
+    "pinyin": "hú",
+    "type": 1,
+    "strokes": 9
+  },
+  {
+    "surname": "苏",
+    "pinyin": "sū",
+    "type": 1,
+    "strokes": 22
+  },
+  {
+    "surname": "范",
+    "pinyin": "fàn",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "莫",
+    "pinyin": "mò",
+    "type": 1,
+    "strokes": 13
+  },
+  {
+    "surname": "萧",
+    "pinyin": "xiāo",
+    "type": 1,
+    "strokes": 18
+  },
+  {
+    "surname": "董",
+    "pinyin": "dǒng",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "蒋",
+    "pinyin": "jiǎng",
+    "type": 1,
+    "strokes": 17
+  },
+  {
+    "surname": "蔡",
+    "pinyin": "cài",
+    "type": 1,
+    "strokes": 17
+  },
+  {
+    "surname": "薛",
+    "pinyin": "xuē",
+    "type": 1,
+    "strokes": 19
+  },
+  {
+    "surname": "袁",
+    "pinyin": "yuán",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "覃",
+    "pinyin": "qín",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "许",
+    "pinyin": "xǔ",
+    "type": 1,
+    "strokes": 11
+  },
+  {
+    "surname": "谢",
+    "pinyin": "xiè",
+    "type": 1,
+    "strokes": 17
+  },
+  {
+    "surname": "谭",
+    "pinyin": "tán",
+    "type": 1,
+    "strokes": 19
+  },
+  {
+    "surname": "贺",
+    "pinyin": "hè",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "贾",
+    "pinyin": "jiǎ",
+    "type": 1,
+    "strokes": 13
+  },
+  {
+    "surname": "赵",
+    "pinyin": "zhào",
+    "type": 1,
+    "strokes": 14
+  },
+  {
+    "surname": "邓",
+    "pinyin": "dèng",
+    "type": 1,
+    "strokes": 19
+  },
+  {
+    "surname": "邵",
+    "pinyin": "shào",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "邹",
+    "pinyin": "zōu",
+    "type": 1,
+    "strokes": 17
+  },
+  {
+    "surname": "郑",
+    "pinyin": "zhèng",
+    "type": 1,
+    "strokes": 19
+  },
+  {
+    "surname": "郝",
+    "pinyin": "hǎo",
+    "type": 1,
+    "strokes": 14
+  },
+  {
+    "surname": "郭",
+    "pinyin": "guō",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "金",
+    "pinyin": "jīn",
+    "type": 1,
+    "strokes": 8
+  },
+  {
+    "surname": "钟",
+    "pinyin": "zhōng",
+    "type": 1,
+    "strokes": 17
+  },
+  {
+    "surname": "钱",
+    "pinyin": "qián",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "闵",
+    "pinyin": "mǐn",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "阮",
+    "pinyin": "ruǎn",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "陆",
+    "pinyin": "lù",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "陈",
+    "pinyin": "chén",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "陶",
+    "pinyin": "táo",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "雷",
+    "pinyin": "léi",
+    "type": 1,
+    "strokes": 13
+  },
+  {
+    "surname": "韦",
+    "pinyin": "wéi",
+    "type": 1,
+    "strokes": 9
+  },
+  {
+    "surname": "韩",
+    "pinyin": "hán",
+    "type": 1,
+    "strokes": 17
+  },
+  {
+    "surname": "顾",
+    "pinyin": "gù",
+    "type": 1,
+    "strokes": 21
+  },
+  {
+    "surname": "马",
+    "pinyin": "mǎ",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "高",
+    "pinyin": "gāo",
+    "type": 1,
+    "strokes": 10
+  },
+  {
+    "surname": "魏",
+    "pinyin": "wèi",
+    "type": 1,
+    "strokes": 18
+  },
+  {
+    "surname": "鲍",
+    "pinyin": "bào",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "黄",
+    "pinyin": "huáng",
+    "type": 1,
+    "strokes": 12
+  },
+  {
+    "surname": "黎",
+    "pinyin": "lí",
+    "type": 1,
+    "strokes": 15
+  },
+  {
+    "surname": "齐",
+    "pinyin": "qí",
+    "type": 1,
+    "strokes": 14
+  },
+  {
+    "surname": "龙",
+    "pinyin": "lóng",
+    "type": 1,
+    "strokes": 16
+  },
+  {
+    "surname": "龚",
+    "pinyin": "gōng",
+    "type": 1,
+    "strokes": 22
+  },
+  {
+    "surname": "上官",
+    "pinyin": "shàngguān",
+    "type": 2,
+    "strokes": [
+      3,
+      8
+    ]
+  },
+  {
+    "surname": "东方",
+    "pinyin": "dōngfāng",
+    "type": 2,
+    "strokes": [
+      8,
+      4
+    ]
+  },
+  {
+    "surname": "令狐",
+    "pinyin": "línghú",
+    "type": 2,
+    "strokes": [
+      5,
+      8
+    ]
+  },
+  {
+    "surname": "公孙",
+    "pinyin": "gōngsūn",
+    "type": 2,
+    "strokes": [
+      4,
+      10
+    ]
+  },
+  {
+    "surname": "南宫",
+    "pinyin": "nángōng",
+    "type": 2,
+    "strokes": [
+      9,
+      9
+    ]
+  },
+  {
+    "surname": "司徒",
+    "pinyin": "sītú",
+    "type": 2,
+    "strokes": [
+      5,
+      10
+    ]
+  },
+  {
+    "surname": "司马",
+    "pinyin": "sīmǎ",
+    "type": 2,
+    "strokes": [
+      5,
+      10
+    ]
+  },
+  {
+    "surname": "呼延",
+    "pinyin": "hūyán",
+    "type": 2,
+    "strokes": [
+      8,
+      7
+    ]
+  },
+  {
+    "surname": "夏侯",
+    "pinyin": "xiàhóu",
+    "type": 2,
+    "strokes": [
+      10,
+      10
+    ]
+  },
+  {
+    "surname": "宇文",
+    "pinyin": "yǔwén",
+    "type": 2,
+    "strokes": [
+      6,
+      4
+    ]
+  },
+  {
+    "surname": "慕容",
+    "pinyin": "mùróng",
+    "type": 2,
+    "strokes": [
+      13,
+      10
+    ]
+  },
+  {
+    "surname": "欧阳",
+    "pinyin": "ōuyáng",
+    "type": 2,
+    "strokes": [
+      15,
+      17
+    ]
+  },
+  {
+    "surname": "独孤",
+    "pinyin": "dúgū",
+    "type": 2,
+    "strokes": [
+      16,
+      8
+    ]
+  },
+  {
+    "surname": "申屠",
+    "pinyin": "shēntú",
+    "type": 2,
+    "strokes": [
+      5,
+      11
+    ]
+  },
+  {
+    "surname": "百里",
+    "pinyin": "bǎilǐ",
+    "type": 2,
+    "strokes": [
+      6,
+      7
+    ]
+  },
+  {
+    "surname": "皇甫",
+    "pinyin": "huángfǔ",
+    "type": 2,
+    "strokes": [
+      9,
+      9
+    ]
+  },
+  {
+    "surname": "端木",
+    "pinyin": "duānmù",
+    "type": 2,
+    "strokes": [
+      14,
+      4
+    ]
+  },
+  {
+    "surname": "西门",
+    "pinyin": "xīmén",
+    "type": 2,
+    "strokes": [
+      6,
+      8
+    ]
+  },
+  {
+    "surname": "长孙",
+    "pinyin": "zhǎngsūn",
+    "type": 2,
+    "strokes": [
+      8,
+      10
+    ]
+  }
+]

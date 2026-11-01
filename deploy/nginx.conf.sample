@@ -1,0 +1,34 @@
+# Nginx 站点配置示例（把 root 指向项目的 public/ 目录）
+server {
+    listen 80;
+    server_name example.com;
+    root /var/www/qiming/public;
+    index index.php;
+
+    charset utf-8;
+    client_max_body_size 4m;
+
+    # 安全响应头
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # 静态资源直出
+    location /assets/ {
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    # 禁止访问敏感文件
+    location ~* \.(env|sql|md|log)$ { deny all; }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}

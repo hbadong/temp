@@ -1,0 +1,24 @@
+# Apache 伪静态与安全响应头
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 已存在的文件与目录直接返回（assets、robots.txt 等）
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 其余全部交给前端控制器
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# 禁止访问敏感文件
+<FilesMatch "\.(env|sql|json|md|log)$">
+  Require all denied
+</FilesMatch>

@@ -1,0 +1,23 @@
+# 环境与密钥
+.env
+.env.local
+
+# 运行时数据（不入库，由 bin/install.php 生成）
+storage/*.sqlite
+storage/*.sqlite-journal
+storage/*.db
+storage/logs/
+storage/*.log
+storage/.admin_pass
+
+# 本地临时文件
+.scratch/
+*.log
+
+# 依赖与构建产物
+/vendor/
+node_modules/
+
+# 系统文件
+.DS_Store
+Thumbs.db

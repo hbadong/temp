@@ -1,0 +1,8 @@
+.git
+.env
+.scratch
+storage/*
+!storage/.gitkeep
+docs/screenshots
+outputs
+*.log

@@ -1,0 +1,20 @@
+<div class="card">
+  <h1>起名知识</h1>
+  <p class="muted">排盘、五行、五格、笔画口径等基础问题的说明。</p>
+</div>
+<div class="grid grid-3">
+  <?php foreach ($articles as $a): ?>
+    <a class="entry-card" href="<?= e(url('zhishi/' . rawurlencode($a['slug']) . '/')) ?>">
+      <h3><?= e($a['title']) ?></h3>
+      <p><?= e($a['summary']) ?></p>
+    </a>
+  <?php endforeach; ?>
+</div>
+<?php if ($pages > 1): ?>
+<div class="pager">
+  <?php for ($i = 1; $i <= $pages; $i++): ?>
+    <?php if ($i === $page): ?><span class="cur"><?= $i ?></span>
+    <?php else: ?><a href="<?= e(url('zhishi/?p=' . $i)) ?>"><?= $i ?></a><?php endif; ?>
+  <?php endfor; ?>
+</div>
+<?php endif; ?>

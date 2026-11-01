@@ -1,0 +1,51 @@
+# ============================================================
+# 起名网站系统 · 一键启动
+#   cp .env.docker.example .env   # 修改其中的密码
+#   docker compose up -d --build
+#   访问 http://localhost:8080
+# ============================================================
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${QM_DB_ROOT_PASS:?请设置 QM_DB_ROOT_PASS}
+      MYSQL_DATABASE: ${QM_DB_NAME:-qiming}
+      MYSQL_USER: ${QM_DB_USER:-qiming}
+      MYSQL_PASSWORD: ${QM_DB_PASS:?请设置 QM_DB_PASS}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${QM_DB_ROOT_PASS}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${QM_HTTP_PORT:-8080}:80"
+    environment:
+      QM_DB_DRIVER: mysql
+      QM_DB_HOST: db
+      QM_DB_PORT: 3306
+      QM_DB_NAME: ${QM_DB_NAME:-qiming}
+      QM_DB_USER: ${QM_DB_USER:-qiming}
+      QM_DB_PASS: ${QM_DB_PASS:?请设置 QM_DB_PASS}
+      QM_BASE_URL: ${QM_BASE_URL:-}
+      QM_DEBUG: "0"
+      QM_PAY_MODE: ${QM_PAY_MODE:-mock}
+      QM_PAY_SIGN_KEY: ${QM_PAY_SIGN_KEY:?请设置 QM_PAY_SIGN_KEY}
+      QM_RUN_SEO: ${QM_RUN_SEO:-1}
+      QM_SEO_PER_SURNAME: ${QM_SEO_PER_SURNAME:-10}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
