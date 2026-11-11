@@ -3,57 +3,249 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>公司起名_企业取名大全免费 - 好名网</title>
+  <title>公司起名_企业名称生成与重名风险核验 - 好名网</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="好名网">
-  <meta property="og:title" content="公司起名_企业取名大全免费 - 好名网">
-  <meta property="og:description" content="结合行业属性字库、吉祥数理与法人八字喜用神，为初创企业生成易记、利于传播的公司名称候选，附数理评分。">
-
-  <meta name="keywords" content="公司起名,企业取名,公司命名,店铺起名">
-  <meta name="description" content="结合行业属性字库、吉祥数理与法人八字喜用神，为初创企业生成易记、利于传播的公司名称候选，附数理评分。">
+  <meta property="og:title" content="公司起名_企业名称生成与重名风险核验 - 好名网">
+  <meta property="og:description" content="按 14 类行业字库生成公司名称候选，附字号逐字详解、六维评分、工商核名规则、商标域名核查清单与官方同名企业核验入口。">
+  <meta name="keywords" content="公司起名,企业取名,公司命名,企业名称查重,公司重名查询,工商核名,店铺起名">
+  <meta name="description" content="按 14 类行业字库、吉祥数理与法人八字参考生成公司名称候选，附字号逐字详解、六维评分、工商核名规则、商标与域名核查清单，并可一键跳转官方平台核验同名企业。重名风险为算法估算，非工商注册数据。">
   <link rel="stylesheet" href="../css/style.7.css?v=20261025e">
+  <style>
+  /* 公司起名报告卡局部样式（本页专用，避免改动全站样式表） */
+  .cp-head h3 { margin: 4px 0 8px; font-size: 18px; color: var(--red-deep); }
+  .cp-lead, .cp-hint, .cp-vnote { font-size: 13px; color: var(--ink-2); line-height: 1.85; }
+  .cp-lead { margin: 0 0 8px; }
+  .cp-hint { margin: 8px 0; }
+  .cp-disclaimer { margin: 10px 0 14px; padding: 10px 14px; font-size: 12px; line-height: 1.8;
+    color: #8a6b58; background: #fbf3ef; border: 1px solid #f0d9cf; border-radius: 8px; }
+  .cp-known-warn { margin: 12px 0; padding: 12px 16px; border-radius: 10px; font-size: 13px;
+    line-height: 1.85; color: #7a2e22; background: #fff2ee; border: 1px solid #e8a99c; }
+  .cp-known-warn b { display: block; margin-bottom: 6px; font-size: 14px; color: #b3372a; }
+  .cp-known-warn p { margin: 0; }
+  .cp-avoidbar { margin: 8px 0; padding: 9px 13px; font-size: 12px; line-height: 1.8;
+    color: #2f6b48; background: #f0f7f1; border: 1px solid #cfe3d2; border-radius: 8px; }
+  .cp-avoidbar b { color: #1f7a45; }
+  .cp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .cp-card { margin-bottom: 16px; }
+  .cp-verify { margin-top: 12px; padding: 12px 14px; background: #faf7f1;
+    border: 1px dashed var(--line); border-radius: 8px; }
+  .cp-vtitle { font-size: 13px; font-weight: 700; color: var(--red-deep); margin-bottom: 8px; }
+  .cp-vlinks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cp-vbtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12px;
+    color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+  .cp-vbtn:hover { border-color: var(--red); color: var(--red); }
+  .cp-vbtn.cp-off { background: #fff6ef; border-color: #e8c9b8; color: var(--red-deep); }
+  .cp-vbtn em { font-style: normal; font-size: 10px; padding: 1px 5px; border-radius: 4px;
+    background: var(--red-deep); color: #fff; }
+  .cp-vnote { margin: 8px 0 0; font-size: 11px; }
+  .cp-details { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cp-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--red-deep);
+    padding: 6px 0; list-style: none; }
+  .cp-details summary::-webkit-details-marker { display: none; }
+  .cp-details summary::before { content: "▸ "; }
+  .cp-details[open] summary::before { content: "▾ "; }
+  .cp-details h4 { font-size: 14px; margin: 18px 0 8px; color: var(--red-deep);
+    border-left: 3px solid var(--gold); padding-left: 8px; }
+  .cp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .cp-table th, .cp-table td { border: 1px solid var(--line); padding: 7px 9px;
+    text-align: left; vertical-align: top; line-height: 1.7; }
+  .cp-table thead th { background: #faf5ea; color: var(--ink-2); font-weight: 600; }
+  .cp-table tbody th { width: 96px; background: #fcf9f3; color: var(--ink-2); font-weight: 600; }
+  .cp-zi { width: 44px; font-size: 18px; font-weight: 700; color: var(--red-deep); text-align: center; }
+  .cp-mean { color: var(--ink-2); }
+  .cp-list { margin: 6px 0 6px 18px; padding: 0; font-size: 13px;
+    color: var(--ink-2); line-height: 1.9; }
+  .cp-list li { margin: 2px 0; }
+  .cp-fold { margin: 10px 0; padding: 10px 12px; background: #faf7f1; border-radius: 8px;
+    font-size: 13px; color: var(--ink-2); }
+  .cp-sims, .cp-alts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .cp-sim { font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    background: #f6f1e6; border: 1px solid var(--line); color: var(--ink-2); }
+  .cp-alt { font-size: 13px; padding: 5px 12px; border: 1px solid var(--gold);
+    border-radius: 999px; background: #fff; color: var(--red-deep); cursor: pointer; }
+  .cp-alt:hover { background: #faf0e4; }
+  .cp-riskline { margin: 8px 0; font-size: 14px; color: var(--red-deep); }
+  .cp-ex { color: #a89b86; font-size: 12px; }
+  .cp-formrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cp-len, .cp-checkline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    font-size: 13px; color: var(--ink-2); min-height: 46px; }
+  .cp-len label, .cp-checkline label { display: inline-flex; align-items: center; gap: 5px;
+    margin: 0; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .cp-checkline { margin: 12px 0 4px; }
+  .cp-golink { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .cp-check h2 { font-size: 20px; color: var(--red-deep); margin: 6px 0 12px; }
+  .cp-check h3 { font-size: 15px; color: var(--red-deep); margin: 20px 0 8px;
+    border-left: 3px solid var(--gold); padding-left: 8px; }
+  .cp-riskbig { margin: 10px 0; padding: 14px 18px; border-radius: 10px; border: 1px solid var(--line); }
+  .cp-riskbig > div { font-size: 22px; }
+  .cp-riskbig b { color: var(--red-deep); }
+  .cp-riskbig span { font-size: 14px; color: var(--ink-2); }
+  .cp-riskbig p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+  .cp-riskbig.cp-hi { background: #fdf0ee; border-color: #ecc9c2; }
+  .cp-riskbig.cp-mid { background: #fdf6e3; border-color: #ecdcae; }
+  .cp-riskbig.cp-lo { background: #eef6ee; border-color: #c8e0c8; }
+  @media (max-width: 640px) {
+    .cp-formrow { grid-template-columns: 1fr; gap: 8px; }
+    .cp-table { font-size: 12px; }
+    .cp-table th, .cp-table td { padding: 5px 6px; }
+  }
+  </style>
 </head>
 <body>
-  <header id="site-header"></header>  <div class="ink-banner"><div class="banner-inner">
+  <header id="site-header"></header>
+  <div class="ink-banner"><div class="banner-inner">
     <span class="seal">企</span>
     <h1 class="bh">公司起名</h1>
-    <div class="sub">贴合业务定位，打造有记忆点的品牌标识</div>
+    <div class="sub">14 类行业字库 · 起名详细信息 · 企业重名风险核验</div>
   </div></div>
   <div class="hero"><div class="wrap form-card"><div class="form-panel">
     <form id="form-company" class="company-form" style="max-width:none;border:0;padding:0;background:transparent;">
-      <label>公司所在地</label>
-      <input id="cp-city" type="text" placeholder="如：杭州（选填，用于展示）">
-      <label>所属行业</label>
-      <select id="cp-industry"><option value="tech">科技 / 互联网</option><option value="trade">贸易 / 商贸</option><option value="food">餐饮 / 食品</option><option value="culture">文化 / 教育</option><option value="beauty">美妆 / 服饰</option><option value="health">健康 / 医疗</option><option value="build">建筑 / 地产</option><option value="finance">金融 / 投资</option></select>
-      <label>核心字（选填，如品牌想要的字）</label>
-      <input id="cp-core" type="text" placeholder="如：云、禾、颐，留空则自动组合" maxlength="1">
-      <label>法人姓名与生日（选填，用于五行参考）</label>
-      <div style="display:flex;gap:12px;">
-        <input id="cp-legal" type="text" placeholder="法人姓名" style="flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
-        <input id="cp-birth" type="date" style="flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
+      <div class="cp-formrow">
+        <div>
+          <label>公司所在地 / 行政区划（选填）</label>
+          <input id="cp-city" type="text" list="cp-cities" placeholder="如：杭州（用于名称展示）">
+        </div>
+        <div>
+          <label>组织形式</label>
+          <select id="cp-form">
+            <option value="有限责任公司">有限责任公司</option>
+            <option value="股份有限公司">股份有限公司</option>
+            <option value="合伙企业">合伙企业（普通合伙）</option>
+            <option value="个人独资企业">个人独资企业</option>
+          </select>
+        </div>
       </div>
-      <button class="btn-primary" type="submit" style="letter-spacing:4px;">生成公司名称</button>
+      <label>所属行业</label>
+      <select id="cp-industry">
+        <option value="tech">科技 / 互联网</option>
+        <option value="trade">贸易 / 商贸</option>
+        <option value="food">餐饮 / 食品</option>
+        <option value="culture">文化 / 教育</option>
+        <option value="beauty">美妆 / 服饰</option>
+        <option value="health">健康 / 医疗</option>
+        <option value="build">建筑 / 地产</option>
+        <option value="finance">金融 / 投资</option>
+        <option value="manufacture">制造 / 工业</option>
+        <option value="logistics">物流 / 运输</option>
+        <option value="agri">农业 / 生态</option>
+        <option value="energy">能源 / 环保</option>
+        <option value="retail">零售 / 电商</option>
+        <option value="consult">咨询 / 服务</option>
+      </select>
+      <div class="cp-formrow">
+        <div>
+          <label>核心字（选填，品牌想包含的字）</label>
+          <input id="cp-core" type="text" placeholder="如：云、禾、颐，留空则自动组合" maxlength="1">
+        </div>
+        <div>
+          <label>字号字数</label>
+          <div class="cp-len">
+            <label><input type="radio" name="cp-len" value="2" checked> 两字字号</label>
+            <label><input type="radio" name="cp-len" value="3"> 三字字号（区分度更高）</label>
+          </div>
+        </div>
+      </div>
+      <div class="cp-checkline"><label><input type="checkbox" id="cp-avoid"> 避开常见高饱和用字，降低撞名风险</label></div>
+      <label>法人姓名与生日（选填，用于五行参考）</label>
+      <div class="cp-formrow">
+        <input id="cp-legal" type="text" placeholder="法人姓名" style="height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
+        <input id="cp-birth" type="date" style="height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
+      </div>
+      <button class="btn-primary" type="submit" style="letter-spacing:4px;margin-top:8px;">生成公司名称</button>
+      <datalist id="cp-cities">
+        <option value="北京"><option value="上海"><option value="广州"><option value="深圳">
+        <option value="杭州"><option value="南京"><option value="成都"><option value="武汉">
+        <option value="西安"><option value="苏州"><option value="重庆"><option value="天津">
+        <option value="浙江省"><option value="江苏省"><option value="广东省">
+      </datalist>
     </form>
   </div></div></div>
   <div class="wrap"><div id="company-result"></div></div>
-  
+
   <div class="wrap tool-static">
     <div class="rel-box" style="margin-top:18px;">
-      <h2>公司起名：结合行业属性与吉祥数理</h2>
-      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">公司起名兼顾三个维度：行业属性字库（便于客户一眼理解业务）、吉祥数理配置（按五格数理取吉）、法人八字喜用（与经营者命理相合）。三者叠加筛选，得到的名称更易传播且利于长期经营。</p><p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">填写行业与核心关键词后，工具会生成候选名称并附数理评分与字义说明。建议先求易读易记，再考虑寓意深度——传播成本越低，品牌积累越快。</p>
+      <h2>公司起名：从字号到可注册的品牌名</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">公司名称不只是几个好听的字。它同时要满足<b>易读易记</b>、<b>行业属性清晰</b>、<b>工商核名可通过</b>、<b>商标与域名可占用</b>四个条件。本工具按 14 类行业组织字库，结合吉祥数理与法人八字参考生成候选名称，并对每个名称输出一份可展开的详细信息报告。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">报告包含五个部分：字号逐字详解（拼音、五行、康熙笔画、寓意）、六维评分（数理、音律、行业适配、传播力、谐音安全、重名安全）、工商核名规则与近似名称示例、商标与域名核查清单、以及重名风险因素与备选低饱和字号。</p>
+      <p style="font-size:12px;color:#8a6b58;line-height:1.8;margin-top:8px;">口径说明：重名风险为常见企业命名用字统计口径的算法估算，<b>不是工商注册数据，也不是同名企业查询结果</b>。名称能否注册以市场监管机关核名与国家企业信用信息公示系统为准。</p>
     </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>企业名称的四段结构与工商核名规则</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">标准结构为「<b>行政区划 + 字号 + 行业 + 组织形式</b>」，例如「杭州 · 云禾 · 科技 · 有限公司」。其中字号是唯一具有辨识度、也是最容易撞名的部分，一般应由两个以上汉字组成。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">常见不予核准的情形包括：使用有损国家尊严或公共利益的字样；随意冠用「中国」「中华」「全国」「国家」「国际」等需特定条件的字样；使用党政军机关、外国国家地区或国际组织名称；可能误导公众对经营范围与资质产生误解的内容；以及单独使用汉语拼音、外文字母或数字作字号。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">近似名称判定是核名中最容易踩坑的一环：同行政区划同行业字号相同不予核准；读音相同、字形近似（如「宏」与「弘」）通常按近似处理；在已有字号前后加「新」「大」「国际」等修饰词，一般仍判定为近似。「金融」「资本」「医疗」「教育」等行业字样在部分地区还需前置审批或资质匹配。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>为什么必须先做企业重名查询</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">很多创业者把时间花在挑字上，却在提交核名时才发现名称已被占用。建议按以下顺序操作：</p>
+      <ol style="font-size:14px;color:var(--ink-2);line-height:2;margin:6px 0 6px 20px;padding:0;">
+        <li>先在本页生成候选，查看每个名称的<b>重名风险估算</b>与备选字号；</li>
+        <li>用 <a href="./qiyechongming.html">企业重名查询</a> 对心仪字号单独做一次风险与结构分析；</li>
+        <li>通过报告内的一键入口，在<b>国家企业信用信息公示系统</b>、天眼查、企查查等平台检索同名与近似企业；</li>
+        <li>同步核查商标类别、域名与平台账号，最后准备 3-5 个备选字号提交核名。</li>
+      </ol>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">需要说明的是，本工具做的是「撞名概率估算」，<b>不会返回任何真实已注册企业名单</b>。真实同名企业的查询必须在官方或商业查询平台完成，报告已把入口按主体核验、商标品牌两类整理好，点击即可跳转。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>已知企业字号避让：不再推荐已被使用的名称</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">仅靠用字频率打分，会漏掉「用字不算高频、但现实中已有企业在使用」的字号，例如「<b>极睿</b>」。为此生成器现在会硬性跳过三类字号：<b>公开知名的企业／品牌字号</b>、<b>用户反馈的已存在字号</b>、<b>核名重复率极高的高饱和常见组合</b>；剩余候选再按重名风险从低到高择优推荐。结果区会标明本次避让的清单规模。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">每个候选名仍附<b>六维评分</b>（含重名安全）、逐字详解、工商核名规则、商标与域名核查清单，以及一键跳转国家企业信用信息公示系统、天眼查、企查查、中国商标网的核验入口，方便在提交核名前做最后确认。</p>
+      <p style="font-size:12px;color:#8a6b58;line-height:1.8;margin-top:8px;">边界说明：避让清单是有限样本，<b>不是工商登记全量库</b>，清单外字号仍可能已被注册。本站<b>不返回任何真实已注册企业名单</b>，名称能否注册以市场监管机关核名与国家企业信用信息公示系统为准。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>商标、域名与平台账号的同步核查</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">工商核名通过 ≠ 品牌可以安全使用。名称还应同步核查：<b>商标注册类别</b>（不同行业对应不同尼斯类别，例如科技常涉及第 9、35、42 类，餐饮常涉及第 29、30、35、43 类）、<b>.com / .cn 域名</b>是否可注册、以及微信、抖音、小红书等<b>平台账号名</b>是否已被占用。若计划出海，还需检索目标市场商标与英文译名。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">报告卡会按所选行业给出建议核查的商标类别清单与核查项，并附中国商标网、工信部 ICP 备案等官方入口。字号、商标、域名、账号尽量保持一致，可避免后期改名带来的传播成本。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h3>公司起名常见问题</h3>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>两字字号还是三字字号更好？</b>两字简洁但饱和度极高，撞名概率大；三字及以上区分度明显更好，核名通过率通常更高，也更利于商标与域名占位。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>重名风险估算准确吗？</b>它是基于常见命名用字与行业饱和度的算法演示模型，用于提示哪些字号需要重点核查，不能替代官方平台的真实查询结果。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>名称里可以加「中国」「国际」吗？</b>这类字样一般需满足特定条件方可使用，普通企业不宜随意冠用，具体以登记机关要求为准。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>核名通过就等于商标注册成功吗？</b>不等于。企业名称与商标是两套独立体系，核名通过仍需在对应类别提交商标注册申请。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>法人八字对公司名称有影响吗？</b>本工具将其作为民俗文化参考项计入「法人喜用」维度，不构成经营或投资建议，可留空不使用。</p>
+    </div>
+
     <div class="rel-box" style="margin-top:14px;">
       <h3>相关推荐</h3>
-      <div class="side-chars" style="justify-content:flex-start;"><a href="./naming.html">宝宝起名</a><a href="./score.html">姓名打分</a><a href="./kxzd.html">康熙字典</a><a href="./bazi.html">八字起名</a><a href="/index.php?show--cid-4-id-20.html">姓氏笔画会影响名字的整体美感吗</a><a href="/index.php?show--cid-1-id-4.html">新生儿起名的十个常见误区</a></div>
+      <div class="side-chars" style="justify-content:flex-start;">
+        <a href="./qiyechongming.html">企业重名查询</a><a href="./naming.html">宝宝起名</a>
+        <a href="./score.html">姓名打分</a><a href="./kxzd.html">康熙字典</a>
+        <a href="./bazi.html">八字起名</a><a href="./chongming.html">姓名重名估算</a>
+        <a href="/index.php?show--cid-4-id-20.html">姓氏笔画会影响名字的整体美感吗</a>
+      </div>
     </div>
   </div>
   <div class="wrap"><div class="guess-sec">
     <h3>猜你喜欢</h3>
-    <div class="guess-links"><a href="./naming.html">宝宝起名工具</a><a href="./score.html">姓名打分</a><a href="./poems.html">诗词起名库</a><a href="./kxzd.html">康熙字典</a><a href="./baijiaxing.html">百家姓</a><a href="./match.html">姓名配对</a></div>
-  <div class="tool-intro"><h2>公司起名：贴合业务定位，打造品牌标识</h2><p>公司起名是企业初创或品牌布局的关键环节，需紧密结合业务领域、核心优势与市场定位，从名称中传递企业价值与发展愿景。</p><p>一个好的公司名称应当易读易记、行业属性清晰、具备商标注册的可行性。本系统按八大行业维度组织字库，结合吉祥数理与法人八字参考，生成兼具寓意与传播力的候选名称。</p><p>除名称本身，本页还同步给出配套的品牌建议，帮助你在创业起步阶段快速锁定心仪的名称方案。</p></div></div></div>  <footer id="site-footer"></footer>
-  <script src="../js/data.min.7.js?v=20261025b"></script>
+    <div class="guess-links"><a href="./qiyechongming.html">企业重名查询</a><a href="./naming.html">宝宝起名工具</a><a href="./score.html">姓名打分</a><a href="./poems.html">诗词起名库</a><a href="./kxzd.html">康熙字典</a><a href="./baijiaxing.html">百家姓</a></div>
+    <div class="tool-intro">
+      <h2>公司起名：贴合业务定位，兼顾可注册性</h2>
+      <p>公司起名是企业初创与品牌布局的关键环节。本系统按十四类行业维度组织字库，结合吉祥数理与法人八字参考，生成兼具寓意与传播力的候选名称，并为每个名称提供从字义到核名、商标、域名的完整详细信息。</p>
+      <p>一个好的公司名称应当易读易记、行业属性清晰、具备商标注册与域名占位的可行性。生成结果中的重名风险为算法估算，用于提示核查重点；真实同名企业与商标状态请通过报告内的官方入口确认。</p>
+      <p>所有起名 / 测名 / 排盘工具均为传统公共领域算法的简化演示实现，结果仅供娱乐参考，不构成命理、法律或投资建议。</p>
+    </div>
+  </div></div>
+  <footer id="site-footer"></footer>
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"两字字号还是三字字号更好？","acceptedAnswer":{"@type":"Answer","text":"两字简洁但饱和度极高，撞名概率大；三字及以上区分度明显更好，核名通过率通常更高，也更利于商标与域名占位。"}},
+    {"@type":"Question","name":"重名风险估算准确吗？","acceptedAnswer":{"@type":"Answer","text":"它是基于常见命名用字与行业饱和度的算法演示模型，用于提示哪些字号需要重点核查，不能替代国家企业信用信息公示系统等官方平台的真实查询结果。"}},
+    {"@type":"Question","name":"企业名称的标准结构是什么？","acceptedAnswer":{"@type":"Answer","text":"行政区划 + 字号 + 行业 + 组织形式，例如杭州·云禾·科技·有限公司。字号一般应由两个以上汉字组成，是最容易撞名的部分。"}},
+    {"@type":"Question","name":"核名通过就等于商标注册成功吗？","acceptedAnswer":{"@type":"Answer","text":"不等于。企业名称与商标是两套独立体系，核名通过仍需在对应尼斯类别提交商标注册申请，并同步核查域名与平台账号。"}}
+  ]}
+  </script>
+  <script src="../js/data.min.7.js?v=20261111c"></script>
   <script src="../js/shuowen.min.7.js"></script>
-  <script src="../js/engine.min.7.js?v=20261024f"></script>
-  <script>window._LE={uri:"/",tpl:"../"};</script><script src="../js/main.min.7.js?v=20261025f"></script>
+  <script src="../js/engine.min.7.js?v=20261111c"></script>
+  <script>window._LE={uri:"/",tpl:"../"};</script><script src="../js/main.min.7.js?v=20261111c"></script>
 </body>
 </html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>企业重名查询_公司名称查重与同名企业核验 - 好名网</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="好名网">
+  <meta property="og:title" content="企业重名查询_公司名称查重与同名企业核验 - 好名网">
+  <meta property="og:description" content="输入公司名称或字号，估算重名风险、解析名称四段结构、列出近似名称判定规则，并一键跳转官方与第三方平台核验同名企业。">
+  <meta name="keywords" content="企业重名查询,公司名称查重,同名企业查询,工商核名,字号查重,企业名称重复">
+  <meta name="description" content="输入公司名称或字号，估算重名风险、解析名称四段结构、列出近似名称判定规则，并一键跳转国家企业信用信息公示系统、天眼查、企查查、中国商标网等平台核验同名企业。结果为算法估算，非工商注册数据、非同名企业名单。">
+  <link rel="stylesheet" href="../css/style.7.css?v=20261025e">
+  <style>
+  .cp-head h3 { margin: 4px 0 8px; font-size: 18px; color: var(--red-deep); }
+  .cp-lead, .cp-hint, .cp-vnote { font-size: 13px; color: var(--ink-2); line-height: 1.85; }
+  .cp-lead { margin: 0 0 8px; }
+  .cp-hint { margin: 8px 0; }
+  .cp-disclaimer { margin: 10px 0 14px; padding: 10px 14px; font-size: 12px; line-height: 1.8;
+    color: #8a6b58; background: #fbf3ef; border: 1px solid #f0d9cf; border-radius: 8px; }
+  .cp-known-warn { margin: 12px 0; padding: 12px 16px; border-radius: 10px; font-size: 13px;
+    line-height: 1.85; color: #7a2e22; background: #fff2ee; border: 1px solid #e8a99c; }
+  .cp-known-warn b { display: block; margin-bottom: 6px; font-size: 14px; color: #b3372a; }
+  .cp-known-warn p { margin: 0; }
+  .cp-avoidbar { margin: 8px 0; padding: 9px 13px; font-size: 12px; line-height: 1.8;
+    color: #2f6b48; background: #f0f7f1; border: 1px solid #cfe3d2; border-radius: 8px; }
+  .cp-avoidbar b { color: #1f7a45; }
+  .cp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .cp-card { margin-bottom: 16px; }
+  .cp-verify { margin-top: 12px; padding: 12px 14px; background: #faf7f1;
+    border: 1px dashed var(--line); border-radius: 8px; }
+  .cp-vtitle { font-size: 13px; font-weight: 700; color: var(--red-deep); margin-bottom: 8px; }
+  .cp-vlinks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cp-vbtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12px;
+    color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+  .cp-vbtn:hover { border-color: var(--red); color: var(--red); }
+  .cp-vbtn.cp-off { background: #fff6ef; border-color: #e8c9b8; color: var(--red-deep); }
+  .cp-vbtn em { font-style: normal; font-size: 10px; padding: 1px 5px; border-radius: 4px;
+    background: var(--red-deep); color: #fff; }
+  .cp-vnote { margin: 8px 0 0; font-size: 11px; }
+  .cp-details { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cp-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--red-deep);
+    padding: 6px 0; list-style: none; }
+  .cp-details summary::-webkit-details-marker { display: none; }
+  .cp-details summary::before { content: "▸ "; }
+  .cp-details[open] summary::before { content: "▾ "; }
+  .cp-details h4 { font-size: 14px; margin: 18px 0 8px; color: var(--red-deep);
+    border-left: 3px solid var(--gold); padding-left: 8px; }
+  .cp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .cp-table th, .cp-table td { border: 1px solid var(--line); padding: 7px 9px;
+    text-align: left; vertical-align: top; line-height: 1.7; }
+  .cp-table thead th { background: #faf5ea; color: var(--ink-2); font-weight: 600; }
+  .cp-table tbody th { width: 96px; background: #fcf9f3; color: var(--ink-2); font-weight: 600; }
+  .cp-zi { width: 44px; font-size: 18px; font-weight: 700; color: var(--red-deep); text-align: center; }
+  .cp-mean { color: var(--ink-2); }
+  .cp-list { margin: 6px 0 6px 18px; padding: 0; font-size: 13px;
+    color: var(--ink-2); line-height: 1.9; }
+  .cp-list li { margin: 2px 0; }
+  .cp-fold { margin: 10px 0; padding: 10px 12px; background: #faf7f1; border-radius: 8px;
+    font-size: 13px; color: var(--ink-2); }
+  .cp-sims, .cp-alts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .cp-sim { font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    background: #f6f1e6; border: 1px solid var(--line); color: var(--ink-2); }
+  .cp-alt { font-size: 13px; padding: 5px 12px; border: 1px solid var(--gold);
+    border-radius: 999px; background: #fff; color: var(--red-deep); cursor: pointer; }
+  .cp-alt:hover { background: #faf0e4; }
+  .cp-riskline { margin: 8px 0; font-size: 14px; color: var(--red-deep); }
+  .cp-ex { color: #a89b86; font-size: 12px; }
+  .cp-golink { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .cp-check h2 { font-size: 20px; color: var(--red-deep); margin: 6px 0 12px; }
+  .cp-check h3 { font-size: 15px; color: var(--red-deep); margin: 20px 0 8px;
+    border-left: 3px solid var(--gold); padding-left: 8px; }
+  .cp-riskbig { margin: 10px 0; padding: 14px 18px; border-radius: 10px; border: 1px solid var(--line); }
+  .cp-riskbig > div { font-size: 22px; }
+  .cp-riskbig b { color: var(--red-deep); }
+  .cp-riskbig span { font-size: 14px; color: var(--ink-2); }
+  .cp-riskbig p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+  .cp-riskbig.cp-hi { background: #fdf0ee; border-color: #ecc9c2; }
+  .cp-riskbig.cp-mid { background: #fdf6e3; border-color: #ecdcae; }
+  .cp-riskbig.cp-lo { background: #eef6ee; border-color: #c8e0c8; }
+  .cp-eg { margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+  .cp-eg a { display: inline-block; margin: 4px 6px 0 0; padding: 4px 12px; border: 1px solid var(--line);
+    border-radius: 999px; background: #faf7f1; color: var(--red-deep); text-decoration: none; }
+  .cp-eg a:hover { border-color: var(--gold); }
+  .cp-channel td:first-child { white-space: nowrap; font-weight: 600; color: var(--ink-2); }
+  .cp-official { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+    background: var(--red-deep); color: #fff; margin-left: 6px; font-style: normal; }
+  @media (max-width: 640px) {
+    .cp-table { font-size: 12px; }
+    .cp-table th, .cp-table td { padding: 5px 6px; }
+  }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+  <div class="ink-banner"><div class="banner-inner">
+    <span class="seal">查</span>
+    <h1 class="bh">企业重名查询</h1>
+    <div class="sub">公司名称撞名风险估算 · 同名企业核验入口 · 工商核名规则</div>
+  </div></div>
+
+  <div class="page-body wrap">
+    <div class="form-card" style="margin-bottom:16px;"><div class="form-panel">
+      <form id="form-cpcheck">
+        <div class="field">
+          <input id="cpc-name" type="text" placeholder="输入公司名称或字号，如：云禾 / 杭州云禾科技有限责任公司">
+        </div>
+        <button class="btn-primary" type="submit">查询重名风险</button>
+        <p class="form-tip">支持完整企业名称或仅字号。结果为常见企业命名用字统计口径的算法估算，<b>非工商注册数据、非同名企业名单</b>；真实同名企业请通过下方官方入口核验。</p>
+      </form>
+      <div class="cp-eg">试试示例字号：
+        <a href="?c=%E4%BA%91%E7%A6%BE">云禾</a>
+        <a href="?c=%E5%8D%8E%E7%9B%9B">华盛</a>
+        <a href="?c=%E8%A7%82%E6%BE%9C">观澜</a>
+        <a href="?c=%E6%9E%81%E7%9D%BF" style="color:#b3372a;border-color:#e8a99c;">极睿（已存在）</a>
+        <a href="?c=%E7%9D%BF%E9%94%AD%E6%99%BA%E8%83%BD%E7%A7%91%E6%8A%80%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8">完整公司名称示例</a>
+      </div>
+    </div></div>
+    <div id="cpcheck-result"></div>
+  </div>
+
+  <div class="wrap tool-static">
+    <div class="rel-box" style="margin-top:18px;">
+      <h2>企业重名查询：先估算，再核验</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">企业名称能否注册，取决于同行政区划、同行业内是否已有相同或近似的字号。本工具把查询分成两步：先用算法估算这个字号的<b>撞名风险</b>并解析名称结构，再把心仪字号一键送到官方与第三方平台做<b>真实同名企业核验</b>。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">输出内容包括：风险等级与评分、名称四段结构解析（行政区划 / 字号 / 行业 / 组织形式）、受限字样提示、风险因素、近似名称示例、核验入口清单，以及降低撞名的建议与核名技巧。</p>
+      <p style="font-size:12px;color:#8a6b58;line-height:1.8;margin-top:8px;">口径说明：本工具<b>不返回任何真实已注册企业名单</b>。所有风险分值均为常见命名用字统计口径的算法演示模型，名称能否注册以市场监管机关核名与国家企业信用信息公示系统为准。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>重名风险是怎么估算的</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">估算综合考虑六个因素，每项都会计入风险分值并在结果中逐条列出：</p>
+      <ul style="font-size:14px;color:var(--ink-2);line-height:2;margin:6px 0 6px 20px;padding:0;">
+        <li>字号是否命中<b>常见高饱和用字</b>（如华、鑫、盛、泰、恒、瑞、云、智、创）；</li>
+        <li>是否属于<b>常见吉祥字号组合</b>（如华盛、鼎盛、致远、锦程）；</li>
+        <li><b>字号字数</b>——两字字号是登记主流，基数最大，撞名概率显著高于三字及以上；</li>
+        <li>是否含<b>行业通用字</b>，同业重复使用会进一步拉高重复率；</li>
+        <li>是否为<b>叠字</b>等低辨识度结构；</li>
+        <li><b>近似名称</b>示例——音近字、加「新 / 大 / 国际」等修饰词通常仍按近似判定。</li>
+      </ul>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;">分值越高代表越需要重点核查，它不是概率值，也不代表真实存在多少家同名企业。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>已知企业字号避让清单：为什么「极睿」会被直接提示</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">纯用字频率估算会漏掉一类情况：某个字号的用字不算高频，却已经有企业在实际使用，例如用户反馈的「<b>极睿</b>」。因此本站增加了一层确定性判断——把<b>公开广为人知的企业／品牌字号</b>、<b>用户反馈的已存在字号</b>以及<b>核名重复率极高的高饱和组合</b>整理为有限清单。输入清单内字号时，结果不再只给一个估算分数，而是直接给出「已命中已知企业字号」提示与更换建议；公司起名生成器也会跳过这些字号。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">可试着查询「极睿」「极智」「华为」「华盛」等：前者属于明确命中，后者属于高饱和常见组合，页面会分别给出对应口径的说明与官方核验入口。</p>
+      <p style="font-size:12px;color:#8a6b58;line-height:1.8;margin-top:8px;">边界说明：该清单是<b>有限样本，不是工商登记全量库</b>，也不代表字号的登记状态、所属行业或商标权属；清单之外的字号仍可能存在同名企业。任何名称提交核名前，都应以国家企业信用信息公示系统与市场监管机关的结论为准。若需覆盖全国全量主体的真实查重，需接入具备资质的企业数据服务接口。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>同名企业核验渠道（真实查询入口）</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">算法估算只是初筛，以下渠道用于查真实主体与商标状态。查询结果由各平台提供，部分平台需完成登录或验证后查看。</p>
+      <table class="cp-table" style="margin-top:10px;">
+        <thead><tr><th>渠道</th><th>用途</th><th>类型</th></tr></thead>
+        <tbody class="cp-channel">
+          <tr><td>国家企业信用信息公示系统<i class="cp-official">官方</i></td><td>官方权威的全国已登记企业信息，名称核准结果以此为准</td><td>企业主体</td></tr>
+          <tr><td>天眼查</td><td>按字号检索同名 / 近似企业，查看股东、经营状态与关联关系</td><td>企业主体</td></tr>
+          <tr><td>企查查</td><td>按字号检索同名企业与关联企业，支持行业、地区筛选</td><td>企业主体</td></tr>
+          <tr><td>爱企查</td><td>百度旗下企业信息查询，作为交叉验证渠道</td><td>企业主体</td></tr>
+          <tr><td>中国商标网<i class="cp-official">官方</i></td><td>国家知识产权局商标网上检索，查同名 / 近似商标是否已注册</td><td>商标品牌</td></tr>
+          <tr><td>工信部 ICP 备案<i class="cp-official">官方</i></td><td>查域名备案主体，判断品牌名是否已被他人使用</td><td>商标品牌</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12px;color:#8a6b58;line-height:1.8;margin-top:8px;">官方站点在部分网络环境下可能限制自动访问，建议在浏览器中直接打开；第三方平台的搜索结果以其展示为准。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h2>工商核名与近似名称判定要点</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">企业名称标准结构为「行政区划 + 字号 + 行业 + 组织形式」。字号一般应由两个以上汉字组成，不宜单独使用汉语拼音、外文字母或数字；「中国」「中华」「全国」「国家」「国际」等字样通常需满足特定条件方可使用；党政军机关、外国国家地区、国际组织名称，以及可能误导公众的字样均属常见禁用情形。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">近似名称方面：同行政区划同行业字号相同不予核准；读音相同、字形近似通常按近似处理；在已有字号前后加修饰词一般仍判定为近似。「金融」「资本」「医疗」「教育」「房地产」等行业字样在部分地区还需前置审批或资质匹配。核名建议准备 3-5 个备选字号，并同步核查商标、域名与平台账号。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;margin-top:6px;">以上为公开规则的通俗整理，不构成法律意见，具体以当地市场监管机关要求为准。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h3>企业重名查询常见问题</h3>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>这个工具能查到真实的同名企业吗？</b>不能。它做的是撞名风险估算，不返回真实企业名单；真实同名企业需通过国家企业信用信息公示系统、天眼查、企查查等入口查询，报告已提供一键跳转。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>输入完整公司名称和只输入字号有区别吗？</b>有。输入完整名称时会解析出行政区划、行业与组织形式；只输入字号则按通用行业估算风险，两种方式都会给出核验入口。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>风险低就一定能注册吗？</b>不一定。风险分值只是初筛提示，最终以登记机关核名结论为准；商标与域名也需分别核查。</p>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.9;"><b>怎样降低撞名风险？</b>改用三字及以上字号、避开高饱和吉祥字、增加辨识度较高的冷门字，并提前准备多个备选方案。</p>
+    </div>
+
+    <div class="rel-box" style="margin-top:14px;">
+      <h3>相关推荐</h3>
+      <div class="side-chars" style="justify-content:flex-start;">
+        <a href="./gongsi.html">公司起名</a><a href="./chongming.html">姓名重名估算</a>
+        <a href="./naming.html">宝宝起名</a><a href="./kxzd.html">康熙字典</a>
+        <a href="./baijiaxing.html">百家姓</a><a href="./score.html">姓名打分</a>
+      </div>
+    </div>
+  </div>
+  <footer id="site-footer"></footer>
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"这个工具能查到真实的同名企业吗？","acceptedAnswer":{"@type":"Answer","text":"不能。它做的是撞名风险估算，不返回真实企业名单；真实同名企业需通过国家企业信用信息公示系统、天眼查、企查查等入口查询。"}},
+    {"@type":"Question","name":"输入完整公司名称和只输入字号有区别吗？","acceptedAnswer":{"@type":"Answer","text":"有。输入完整名称时会解析出行政区划、行业与组织形式；只输入字号则按通用行业估算风险，两种方式都会给出核验入口。"}},
+    {"@type":"Question","name":"风险低就一定能注册吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。风险分值只是初筛提示，最终以市场监管机关核名结论为准；商标与域名也需分别核查。"}},
+    {"@type":"Question","name":"怎样降低公司名称的撞名风险？","acceptedAnswer":{"@type":"Answer","text":"改用三字及以上字号、避开高饱和吉祥字、增加辨识度较高的冷门字，并提前准备 3-5 个备选方案。"}}
+  ]}
+  </script>
+  <script src="../js/data.min.7.js?v=20261111c"></script>
+  <script src="../js/shuowen.min.7.js"></script>
+  <script src="../js/engine.min.7.js?v=20261111c"></script>
+  <script>window._LE={uri:"/",tpl:"../"};</script><script src="../js/main.min.7.js?v=20261111c"></script>
+</body>
+</html>

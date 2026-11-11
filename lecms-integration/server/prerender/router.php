@@ -50,11 +50,12 @@ elseif (preg_match('#/tool/shengxiao\.html$#i', $path)) $pageType = 'shengxiao';
 elseif (preg_match('#/tool/(poems|shijing|chuci|tangshi|songci)\.html$#i', $path)) $pageType = 'poems';
 elseif (preg_match('#/tool/baijiaxing\.html$#i', $path)) $pageType = 'baijiaxing';
 elseif (preg_match('#/tool/lib\.html$#i', $path))       $pageType = 'lib';
+elseif (preg_match('#/tool/qiyechongming\.html$#i', $path)) $pageType = 'qiyechongming';
 
 $isBot = $force || preg_match($BOT_RE, $ua);
 $param = ($pageType === 'mingzi') ? 'name' : (($pageType === 'shengxiao') ? 'z' : 'c');
 /* 无参数内容页：核心内容纯 JS 渲染，爬虫需预渲染后才可见（2026-10-25 L1 扩展） */
-$NO_PARAM_PAGES = ['faq', 'shengxiao', 'poems', 'baijiaxing', 'lib'];
+$NO_PARAM_PAGES = ['faq', 'shengxiao', 'poems', 'baijiaxing', 'lib', 'qiyechongming'];
 
 parse_str($qs, $params);
 $paramVal = isset($params[$param]) ? trim($params[$param]) : '';
@@ -131,7 +132,7 @@ if ($wantPrerender) {
         // 代理后通常为 https，且 Host 已是公网域名
         $scheme = 'https';
         $canonQuery = [];
-        if ($paramVal !== '' && in_array($pageType, ['char', 'surname', 'mingzi', 'shengxiao'], true)) {
+        if ($paramVal !== '' && in_array($pageType, ['char', 'surname', 'mingzi', 'shengxiao', 'qiyechongming'], true)) {
             $canonQuery[$param] = $paramVal;
         }
         $pubUrl = $scheme . '://' . $host . $path . ($canonQuery ? '?' . http_build_query($canonQuery) : '');

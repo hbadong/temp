@@ -25,7 +25,7 @@ def main():
     urls.append(("/", "1.0", "daily"))
     tools = ["naming", "bazi", "poems", "shijing", "chuci", "tangshi", "songci",
              "zhouyi", "gaiming", "gongsi", "score", "match", "kxzd", "baijiaxing",
-             "surname", "char", "mingzi", "search", "faq", "lib"]
+             "surname", "char", "mingzi", "search", "faq", "lib", "qiyechongming"]
     for t in tools:
         urls.append((f"/view/haoiming/tool/{t}.html", "0.9", "weekly"))
     # 十二生肖年起名专题（内容页经预渲染对爬虫可见，2026-10-25 纳入提交）

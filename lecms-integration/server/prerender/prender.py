@@ -48,6 +48,7 @@ DETAIL_SELECTORS = {
     "songci.html": "#poem-list",
     "baijiaxing.html": "#bjx-grid",
     "lib.html": "#lib-grid",
+    "qiyechongming.html": "#cpcheck-result",
 }
 
 
