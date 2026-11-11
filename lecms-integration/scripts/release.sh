@@ -60,15 +60,18 @@ audit_versions() {
 }
 
 run_verify() {
-  log "回归 1/3：SEO 全量验证（TDK/noindex/sitemap/预渲染）..."
+  log "回归 1/4：SEO 全量验证（TDK/noindex/sitemap/预渲染）..."
   (cd "$SCRIPTS" && python3 verify_seo.py > /tmp/rel_verify_seo.log 2>&1) \
     && log "verify_seo 通过" || { cat /tmp/rel_verify_seo.log; die "verify_seo 失败"; }
-  log "回归 2/3：M2 渲染验证（JS 错误/异步 CSS/截图）..."
+  log "回归 2/4：M2 渲染验证（JS 错误/异步 CSS/截图）..."
   (cd "$SCRIPTS" && python3 verify_m2.py > /tmp/rel_verify_m2.log 2>&1) \
     && log "verify_m2 通过" || { cat /tmp/rel_verify_m2.log; die "verify_m2 失败"; }
-  log "回归 3/3：移动端溢出检查..."
+  log "回归 3/4：移动端溢出检查..."
   (cd "$SCRIPTS" && python3 check_mobile.py > /tmp/rel_mobile.log 2>&1) \
     && log "check_mobile 通过" || { cat /tmp/rel_mobile.log; die "check_mobile 失败"; }
+  log "回归 4/4：公司起名「字号字数」控件移动端与交互..."
+  (cd "$SCRIPTS" && python3 verify_cp_len.py > /tmp/rel_cp_len.log 2>&1) \
+    && log "verify_cp_len 通过" || { cat /tmp/rel_cp_len.log; die "verify_cp_len 失败"; }
 }
 
 sync_theme() {

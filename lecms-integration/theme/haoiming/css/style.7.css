@@ -292,7 +292,8 @@ h1, h2, h3, .serif { font-family: var(--serif); letter-spacing: .04em; }
 /* ---------- 公司起名 ---------- */
 .company-form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; gap: 12px; max-width: 620px; }
 .company-form label { font-size: 14px; color: var(--ink-2); }
-.company-form select, .company-form input { width: 100%; min-width: 0; box-sizing: border-box; height: 46px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font-size: 15px; outline: none; background: #fff; }
+/* 仅文本类输入框套用外观；radio/checkbox 由各页自定义，避免被撑成 46px 大方框 */
+.company-form select, .company-form input:not([type="radio"]):not([type="checkbox"]) { width: 100%; min-width: 0; box-sizing: border-box; height: 46px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font-size: 15px; outline: none; background: #fff; }
 .company-form .btn-primary { width: 100%; box-sizing: border-box; }
 .company-form > div { min-width: 0; }
 #company-result { margin-top: 18px; max-width: 640px; }

@@ -1,7 +1,7 @@
 # 好名网发布流程 Checklist
 
 > 版本：2026-10-25 第二十三轮（SEO 优化 + M2 渲染优化后）
-> 自动化脚本：`scripts/release.sh`（清缓存 / 版本审计 / 三连回归 / 副本同步）
+> 自动化脚本：`scripts/release.sh`（清缓存 / 版本审计 / 四连回归 / 副本同步）
 
 ---
 
@@ -41,6 +41,7 @@
   1. `verify_seo.py` — TDK 唯一性 / noindex / canonical / sitemap 可达 / 五类内容页预渲染
   2. `verify_m2.py` — JS 零错误 / 异步 CSS 生效 / 截图产物
   3. `check_mobile.py` — 移动端零溢出
+  4. `verify_cp_len.py` — 公司起名「字号字数」控件：320/375/414/768 四档视口零溢出、双列卡片等高与单行文字、整卡 ≥44px 触摸目标、点整卡切换选中态并影响生成结果、键盘可访问
 - [ ] E2E 功能回归（改引擎/表单时必跑）：`scripts/test_final.py`
 
 ### C. 发布
@@ -78,6 +79,7 @@
 | `verify_seo.py` | SEO 全量回归 | 每轮 |
 | `verify_m2.py` | 渲染/JS 错误回归 + 截图 | 每轮 |
 | `check_mobile.py` | 移动端溢出 | 每轮 |
+| `verify_cp_len.py` | 公司起名「字号字数」控件移动端布局与交互 | 改表单样式/控件时 |
 | `extract_critical.py` | 从 style.7.css 再生 critical.css（改样式后） | 样式大改时 |
 | `patch_header.py` | inc-header.htm 的 M2 改造（新主题接入时一次性） | 新主题 |
 | `test_final.py` | E2E 五项功能回归 | 改引擎/表单时 |

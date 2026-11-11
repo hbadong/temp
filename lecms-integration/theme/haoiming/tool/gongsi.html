@@ -10,7 +10,7 @@
   <meta property="og:description" content="按 14 类行业字库生成公司名称候选，附字号逐字详解、六维评分、工商核名规则、商标域名核查清单与官方同名企业核验入口。">
   <meta name="keywords" content="公司起名,企业取名,公司命名,企业名称查重,公司重名查询,工商核名,店铺起名">
   <meta name="description" content="按 14 类行业字库、吉祥数理与法人八字参考生成公司名称候选，附字号逐字详解、六维评分、工商核名规则、商标与域名核查清单，并可一键跳转官方平台核验同名企业。重名风险为算法估算，非工商注册数据。">
-  <link rel="stylesheet" href="../css/style.7.css?v=20261025e">
+  <link rel="stylesheet" href="../css/style.7.css?v=20261111d">
   <style>
   /* 公司起名报告卡局部样式（本页专用，避免改动全站样式表） */
   .cp-head h3 { margin: 4px 0 8px; font-size: 18px; color: var(--red-deep); }
@@ -69,11 +69,35 @@
   .cp-riskline { margin: 8px 0; font-size: 14px; color: var(--red-deep); }
   .cp-ex { color: #a89b86; font-size: 12px; }
   .cp-formrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .cp-len, .cp-checkline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
-    font-size: 13px; color: var(--ink-2); min-height: 46px; }
-  .cp-len label, .cp-checkline label { display: inline-flex; align-items: center; gap: 5px;
-    margin: 0; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  /* 表单字段标签加深：浅灰 --ink-2 在米白底上对比度仅 2.76，手机端偏淡 */
+  .company-form label { color: #4f4a3f; }
+  /* 本页静态说明与结果区局部重定义 --ink-2，提升正文可读性（不影响全站） */
+  .tool-static, #company-result, .guess-sec { --ink-2: #5f5748; }
+  /* 字号字数：双列可点卡片，移动端整卡为触摸目标，选中态高亮 */
+  .cp-len { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
+  .cp-len-opt { position: relative; display: block; margin: 0; cursor: pointer; }
+  .cp-len-opt input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
+    margin: 0; padding: 0; border: 0; border-radius: 10px; opacity: 0; cursor: pointer;
+    -webkit-appearance: none; appearance: none; scroll-margin-top: 76px; }
+  .cp-len-body { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; min-height: 56px; box-sizing: border-box; padding: 9px 8px; text-align: center;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    transition: border-color .18s, background .18s, box-shadow .18s; }
+  .cp-len-body b { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; color: #4f4a3f; }
+  .cp-len-body em { display: block; font-style: normal; font-size: 11px; line-height: 1.5; color: #6b6152; }
+  .cp-len-opt input:checked + .cp-len-body { border-color: var(--red); background: #fdf2ec;
+    box-shadow: inset 0 0 0 1px var(--red); }
+  .cp-len-opt input:checked + .cp-len-body b { color: var(--red-deep); }
+  .cp-len-opt input:checked + .cp-len-body em { color: #8a4a38; }
+  .cp-len-opt input:focus-visible + .cp-len-body { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* 避让开关：恢复原生勾选框尺寸，整行可点 */
   .cp-checkline { margin: 12px 0 4px; }
+  .cp-checkline label { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 48px;
+    box-sizing: border-box; padding: 8px 13px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 13px; line-height: 1.6; color: #4f4a3f; cursor: pointer; }
+  .cp-checkline input[type="checkbox"] { flex: none; width: 19px; height: 19px; margin: 0; padding: 0;
+    border-radius: 5px; accent-color: var(--red-deep); cursor: pointer; }
+  .cp-checkline label:has(input:checked) { border-color: var(--gold); background: #fffaf2; }
   .cp-golink { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .cp-check h2 { font-size: 20px; color: var(--red-deep); margin: 6px 0 12px; }
   .cp-check h3 { font-size: 15px; color: var(--red-deep); margin: 20px 0 8px;
@@ -88,8 +112,16 @@
   .cp-riskbig.cp-lo { background: #eef6ee; border-color: #c8e0c8; }
   @media (max-width: 640px) {
     .cp-formrow { grid-template-columns: 1fr; gap: 8px; }
+    .cp-len { gap: 8px; }
+    .cp-len-body { min-height: 54px; padding: 8px 6px; }
+    .cp-len-body b { font-size: 14px; }
+    .cp-len-body em { font-size: 11px; }
+    .cp-checkline label { font-size: 12.5px; }
     .cp-table { font-size: 12px; }
     .cp-table th, .cp-table td { padding: 5px 6px; }
+  }
+  @media (max-width: 360px) {
+    .cp-len-body em { font-size: 10px; }
   }
   </style>
 </head>
@@ -104,11 +136,11 @@
     <form id="form-company" class="company-form" style="max-width:none;border:0;padding:0;background:transparent;">
       <div class="cp-formrow">
         <div>
-          <label>公司所在地 / 行政区划（选填）</label>
+          <label for="cp-city">公司所在地 / 行政区划（选填）</label>
           <input id="cp-city" type="text" list="cp-cities" placeholder="如：杭州（用于名称展示）">
         </div>
         <div>
-          <label>组织形式</label>
+          <label for="cp-form">组织形式</label>
           <select id="cp-form">
             <option value="有限责任公司">有限责任公司</option>
             <option value="股份有限公司">股份有限公司</option>
@@ -117,7 +149,7 @@
           </select>
         </div>
       </div>
-      <label>所属行业</label>
+      <label for="cp-industry">所属行业</label>
       <select id="cp-industry">
         <option value="tech">科技 / 互联网</option>
         <option value="trade">贸易 / 商贸</option>
@@ -136,22 +168,28 @@
       </select>
       <div class="cp-formrow">
         <div>
-          <label>核心字（选填，品牌想包含的字）</label>
+          <label for="cp-core">核心字（选填，品牌想包含的字）</label>
           <input id="cp-core" type="text" placeholder="如：云、禾、颐，留空则自动组合" maxlength="1">
         </div>
         <div>
-          <label>字号字数</label>
-          <div class="cp-len">
-            <label><input type="radio" name="cp-len" value="2" checked> 两字字号</label>
-            <label><input type="radio" name="cp-len" value="3"> 三字字号（区分度更高）</label>
+          <label id="cp-len-label">字号字数</label>
+          <div class="cp-len" role="radiogroup" aria-labelledby="cp-len-label">
+            <label class="cp-len-opt">
+              <input type="radio" name="cp-len" value="2" checked>
+              <span class="cp-len-body"><b>两字字号</b><em>简洁好记</em></span>
+            </label>
+            <label class="cp-len-opt">
+              <input type="radio" name="cp-len" value="3">
+              <span class="cp-len-body"><b>三字字号</b><em>更不易撞名</em></span>
+            </label>
           </div>
         </div>
       </div>
       <div class="cp-checkline"><label><input type="checkbox" id="cp-avoid"> 避开常见高饱和用字，降低撞名风险</label></div>
       <label>法人姓名与生日（选填，用于五行参考）</label>
       <div class="cp-formrow">
-        <input id="cp-legal" type="text" placeholder="法人姓名" style="height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
-        <input id="cp-birth" type="date" style="height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
+        <input id="cp-legal" type="text" placeholder="法人姓名" aria-label="法人姓名" style="height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
+        <input id="cp-birth" type="date" aria-label="法人生日" style="height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;">
       </div>
       <button class="btn-primary" type="submit" style="letter-spacing:4px;margin-top:8px;">生成公司名称</button>
       <datalist id="cp-cities">
