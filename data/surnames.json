@@ -3,7 +3,8 @@
     "surname": "丁",
     "pinyin": "dīng",
     "type": 1,
-    "strokes": 2
+    "strokes": 2,
+    "origin": "出自姜姓。齐太公之子吕伋谥号丁公，其后以谥号为氏。"
   },
   {
     "surname": "万",
@@ -15,7 +16,8 @@
     "surname": "严",
     "pinyin": "yán",
     "type": 1,
-    "strokes": 20
+    "strokes": 20,
+    "origin": "出自芈姓。楚庄王之后，以谥号「庄」为氏，后避汉明帝讳改「庄」为「严」。"
   },
   {
     "surname": "于",
@@ -27,19 +29,22 @@
     "surname": "任",
     "pinyin": "rén",
     "type": 1,
-    "strokes": 6
+    "strokes": 6,
+    "origin": "出自风姓。太昊伏羲氏之后受封于任（今山东济宁），其后以国为氏。"
   },
   {
     "surname": "何",
     "pinyin": "hé",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自姬姓。韩国被秦所灭后，子孙避乱江淮，因「韩」与「何」音近而改为何氏。"
   },
   {
     "surname": "余",
     "pinyin": "yú",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自姒姓。春秋时由余之后，以名为氏；另有出自隗姓者。"
   },
   {
     "surname": "侯",
@@ -51,25 +56,29 @@
     "surname": "傅",
     "pinyin": "fù",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自妫姓。商代名相傅说之后，以地名为氏。"
   },
   {
     "surname": "冯",
     "pinyin": "féng",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自姬姓。周文王之后食采于冯城，其后以邑为氏；另有出自归姓者。"
   },
   {
     "surname": "刘",
     "pinyin": "liú",
     "type": 1,
-    "strokes": 15
+    "strokes": 15,
+    "origin": "出自祁姓。帝尧后裔刘累为夏朝养龙之官，受封于刘邑，其后以邑为氏。汉高祖刘邦立国后，刘姓成为国姓。"
   },
   {
     "surname": "华",
     "pinyin": "huà",
     "type": 1,
-    "strokes": 14
+    "strokes": 14,
+    "origin": "出自子姓。宋戴公之子考父食采于华，其后以邑为氏。"
   },
   {
     "surname": "卜",
@@ -81,7 +90,8 @@
     "surname": "卢",
     "pinyin": "lú",
     "type": 1,
-    "strokes": 16
+    "strokes": 16,
+    "origin": "出自姜姓。齐文公之子高傒食采于卢（今山东长清），其后以邑为氏。"
   },
   {
     "surname": "史",
@@ -93,7 +103,8 @@
     "surname": "叶",
     "pinyin": "yè",
     "type": 1,
-    "strokes": 15
+    "strokes": 15,
+    "origin": "出自芈姓。楚庄王曾孙沈诸梁封于叶（今河南叶县），称叶公，其后以邑为氏。"
   },
   {
     "surname": "向",
@@ -105,91 +116,106 @@
     "surname": "吕",
     "pinyin": "lǚ",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自姜姓。炎帝后裔伯夷佐禹治水有功，受封于吕（今河南南阳西），其后以国为氏。"
   },
   {
     "surname": "吴",
     "pinyin": "wú",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自姬姓。周太王之子太伯、仲雍让位南下，建立句吴国，其后以国为氏。"
   },
   {
     "surname": "周",
     "pinyin": "zhōu",
     "type": 1,
-    "strokes": 8
+    "strokes": 8,
+    "origin": "出自姬姓。周平王之子烈封于汝坟，其后以「周」为氏；另有周朝宗室以朝代为氏者。"
   },
   {
     "surname": "唐",
     "pinyin": "táng",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自祁姓。帝尧后裔受封于唐，其后以国为氏；另有出自姬姓者。"
   },
   {
     "surname": "夏",
     "pinyin": "xià",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自姒姓。夏朝灭亡后，王室后裔以朝代为氏。"
   },
   {
     "surname": "姚",
     "pinyin": "yáo",
     "type": 1,
-    "strokes": 9
+    "strokes": 9,
+    "origin": "出自妫姓。舜帝生于姚墟，其后以地为氏。"
   },
   {
     "surname": "姜",
     "pinyin": "jiāng",
     "type": 1,
-    "strokes": 9
+    "strokes": 9,
+    "origin": "出自姜姓。炎帝神农氏生于姜水，其后以水名为氏。"
   },
   {
     "surname": "孔",
     "pinyin": "kǒng",
     "type": 1,
-    "strokes": 4
+    "strokes": 4,
+    "origin": "出自子姓。商汤之后孔父嘉为宋国大司马，其后以字为氏；孔子为其后裔。"
   },
   {
     "surname": "孙",
     "pinyin": "sūn",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "多源同姓。一支出姬姓，卫武公之后孙仲以字为氏；一支出妫姓，陈无宇之后；一支出芈姓，楚国孙叔敖之后。"
   },
   {
     "surname": "孟",
     "pinyin": "mèng",
     "type": 1,
-    "strokes": 8
+    "strokes": 8,
+    "origin": "出自姬姓。鲁桓公之子庆父之后，以「孟」为氏。"
   },
   {
     "surname": "宋",
     "pinyin": "sòng",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自子姓。商纣王兄微子启受封于宋，其后以国为氏。"
   },
   {
     "surname": "尹",
     "pinyin": "yǐn",
     "type": 1,
-    "strokes": 4
+    "strokes": 4,
+    "origin": "出自姞姓。黄帝后裔尹城之后，以邑为氏；另有以官为氏者。"
   },
   {
     "surname": "崔",
     "pinyin": "cuī",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自姜姓。齐丁公之子季子让国居崔邑，其后以邑为氏。"
   },
   {
     "surname": "常",
     "pinyin": "cháng",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自姬姓。周文王之后康叔受封于常，其后以邑为氏。"
   },
   {
     "surname": "庄",
     "pinyin": "zhuāng",
     "type": 1,
-    "strokes": 13
+    "strokes": 13,
+    "origin": "出自芈姓。楚庄王之后，以谥号为氏。"
   },
   {
     "surname": "庞",
@@ -201,91 +227,106 @@
     "surname": "康",
     "pinyin": "kāng",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自姬姓。周文王之子封于康，称康叔，其后以邑为氏。"
   },
   {
     "surname": "廖",
     "pinyin": "liào",
     "type": 1,
-    "strokes": 14
+    "strokes": 14,
+    "origin": "出自己姓。颛顼后裔飂叔安之后，以「飂」为氏，后简为廖。"
   },
   {
     "surname": "张",
     "pinyin": "zhāng",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自姬姓。黄帝之孙挥发明弓矢，任弓正之职，赐姓张；另一支为晋国大夫解张之后，以字为氏。"
   },
   {
     "surname": "彭",
     "pinyin": "péng",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自彭姓。颛顼后裔籛铿受封于彭城，称彭祖，其后以国为氏。"
   },
   {
     "surname": "徐",
     "pinyin": "xú",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自嬴姓。伯益之子若木受封于徐（今江苏泗洪一带），建立徐国，其后以国为氏。"
   },
   {
     "surname": "戴",
     "pinyin": "dài",
     "type": 1,
-    "strokes": 18
+    "strokes": 18,
+    "origin": "出自子姓。宋戴公之后，以谥号为氏。"
   },
   {
     "surname": "方",
     "pinyin": "fāng",
     "type": 1,
-    "strokes": 4
+    "strokes": 4,
+    "origin": "出自姬姓。周宣王时方叔之后，以字为氏。"
   },
   {
     "surname": "曹",
     "pinyin": "cáo",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自姬姓。周文王之子振铎受封于曹（今山东定陶），其后以国为氏。"
   },
   {
     "surname": "曾",
     "pinyin": "zēng",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自姒姓。夏少康封少子曲烈于鄫，鄫国被莒所灭后，子孙去「阝」为曾。"
   },
   {
     "surname": "朱",
     "pinyin": "zhū",
     "type": 1,
-    "strokes": 6
+    "strokes": 6,
+    "origin": "出自曹姓。颛顼后裔曹挟受封于邾国，其后去「阝」为朱；另有一支出自尧帝之子丹朱之后。"
   },
   {
     "surname": "李",
     "pinyin": "lǐ",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自嬴姓。颛顼后裔皋陶为尧帝大理（司法官），子孙以官为氏称「理」，商末理徵之子利贞避难食木子得存，改「理」为「李」。唐代为国姓，遂成全国第一大姓。"
   },
   {
     "surname": "杜",
     "pinyin": "dù",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自祁姓。帝尧后裔刘累之后受封于杜（今陕西西安东南），其后以国为氏。"
   },
   {
     "surname": "杨",
     "pinyin": "yáng",
     "type": 1,
-    "strokes": 13
+    "strokes": 13,
+    "origin": "出自姬姓。周宣王之子尚父封于杨（今山西洪洞），其后以国为氏；另说晋武公之子伯侨之后食采于杨。"
   },
   {
     "surname": "林",
     "pinyin": "lín",
     "type": 1,
-    "strokes": 8
+    "strokes": 8,
+    "origin": "出自子姓。商末比干之子坚生于长林，周武王赐姓林；另有出自姬姓者。"
   },
   {
     "surname": "梁",
     "pinyin": "liáng",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自嬴姓。秦仲之子康受封于夏阳梁山（今陕西韩城），其后以国为氏。"
   },
   {
     "surname": "欧",
@@ -315,85 +356,99 @@
     "surname": "江",
     "pinyin": "jiāng",
     "type": 1,
-    "strokes": 7
+    "strokes": 7,
+    "origin": "出自嬴姓。伯益之后受封于江（今河南正阳），其后以国为氏。"
   },
   {
     "surname": "汤",
     "pinyin": "tāng",
     "type": 1,
-    "strokes": 13
+    "strokes": 13,
+    "origin": "出自子姓。商汤之后以先祖谥号为氏。"
   },
   {
     "surname": "汪",
     "pinyin": "wāng",
     "type": 1,
-    "strokes": 8
+    "strokes": 8,
+    "origin": "出自姬姓。鲁成公之子食采于汪，其后以邑为氏。"
   },
   {
     "surname": "沈",
     "pinyin": "shěn",
     "type": 1,
-    "strokes": 8
+    "strokes": 8,
+    "origin": "出自姬姓。周文王之子季载受封于沈（今河南平舆），其后以国为氏。"
   },
   {
     "surname": "熊",
     "pinyin": "xióng",
     "type": 1,
-    "strokes": 14
+    "strokes": 14,
+    "origin": "出自芈姓。楚国王族以先祖鬻熊之名为氏。"
   },
   {
     "surname": "王",
     "pinyin": "wáng",
     "type": 1,
-    "strokes": 4
+    "strokes": 4,
+    "origin": "多源同姓。一支出姬姓，周灵王太子晋之后以「王家」为氏；一支出妫姓，齐王田和之后；一支出子姓，商比干之后。秦灭六国后，各国王族多有以王为氏者。"
   },
   {
     "surname": "田",
     "pinyin": "tián",
     "type": 1,
-    "strokes": 5
+    "strokes": 5,
+    "origin": "出自妫姓。陈完奔齐后食采于田，其后以邑为氏。"
   },
   {
     "surname": "白",
     "pinyin": "bái",
     "type": 1,
-    "strokes": 5
+    "strokes": 5,
+    "origin": "出自芈姓。楚太子建之子胜封于白邑，称白公胜，其后以邑为氏。"
   },
   {
     "surname": "石",
     "pinyin": "shí",
     "type": 1,
-    "strokes": 5
+    "strokes": 5,
+    "origin": "出自姬姓。卫大夫石碏之后，以字为氏；另有出自子姓者。"
   },
   {
     "surname": "秦",
     "pinyin": "qín",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自嬴姓。伯益之后非子受封于秦，其后以国为氏。"
   },
   {
     "surname": "程",
     "pinyin": "chéng",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自风姓。颛顼后裔重黎之后受封于程（今河南洛阳东），其后以国为氏。"
   },
   {
     "surname": "罗",
     "pinyin": "luó",
     "type": 1,
-    "strokes": 20
+    "strokes": 20,
+    "origin": "出自妘姓。祝融后裔受封于罗（今湖北宜城一带），后为楚所灭，子孙以国为氏。"
   },
   {
     "surname": "胡",
     "pinyin": "hú",
     "type": 1,
-    "strokes": 9
+    "strokes": 9,
+    "origin": "出自妫姓。陈胡公满之后，以谥号为氏；另有以国名为氏者。"
   },
   {
     "surname": "苏",
     "pinyin": "sū",
     "type": 1,
-    "strokes": 22
+    "strokes": 22,
+    "origin": "出自己姓。颛顼后裔昆吾之子受封于苏（今河南温县），其后以国为氏。"
   },
   {
     "surname": "范",
@@ -411,133 +466,155 @@
     "surname": "萧",
     "pinyin": "xiāo",
     "type": 1,
-    "strokes": 18
+    "strokes": 18,
+    "origin": "出自子姓。宋国大夫大心封于萧（今安徽萧县），其后以国为氏。"
   },
   {
     "surname": "董",
     "pinyin": "dǒng",
     "type": 1,
-    "strokes": 15
+    "strokes": 15,
+    "origin": "出自己姓。颛顼后裔飂叔安之子董父善于养龙，其后以「董」为氏。"
   },
   {
     "surname": "蒋",
     "pinyin": "jiǎng",
     "type": 1,
-    "strokes": 17
+    "strokes": 17,
+    "origin": "出自姬姓。周公第三子伯龄受封于蒋（今河南固始），其后以国为氏。"
   },
   {
     "surname": "蔡",
     "pinyin": "cài",
     "type": 1,
-    "strokes": 17
+    "strokes": 17,
+    "origin": "出自姬姓。周武王弟叔度封于蔡（今河南上蔡），其后以国为氏。"
   },
   {
     "surname": "薛",
     "pinyin": "xuē",
     "type": 1,
-    "strokes": 19
+    "strokes": 19,
+    "origin": "出自任姓。黄帝后裔奚仲封于薛（今山东滕州南），其后以国为氏。"
   },
   {
     "surname": "袁",
     "pinyin": "yuán",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自妫姓。陈胡公之后辕涛涂，其后以「辕」为氏，后简为袁。"
   },
   {
     "surname": "覃",
     "pinyin": "qín",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自谭姓。谭国之后去言旁为覃，另有出自覃怀之地者。"
   },
   {
     "surname": "许",
     "pinyin": "xǔ",
     "type": 1,
-    "strokes": 11
+    "strokes": 11,
+    "origin": "出自姜姓。炎帝后裔文叔受封于许（今河南许昌），其后以国为氏。"
   },
   {
     "surname": "谢",
     "pinyin": "xiè",
     "type": 1,
-    "strokes": 17
+    "strokes": 17,
+    "origin": "出自姜姓。炎帝后裔申伯受封于谢（今河南南阳一带），其后以邑为氏。"
   },
   {
     "surname": "谭",
     "pinyin": "tán",
     "type": 1,
-    "strokes": 19
+    "strokes": 19,
+    "origin": "出自姒姓。夏代谭国之后，以国为氏。"
   },
   {
     "surname": "贺",
     "pinyin": "hè",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自姜姓。齐桓公之后庆封避难改姓，以「贺」为氏。"
   },
   {
     "surname": "贾",
     "pinyin": "jiǎ",
     "type": 1,
-    "strokes": 13
+    "strokes": 13,
+    "origin": "出自姬姓。周康王封唐叔虞少子公明于贾（今山西襄汾），其后以国为氏。"
   },
   {
     "surname": "赵",
     "pinyin": "zhào",
     "type": 1,
-    "strokes": 14
+    "strokes": 14,
+    "origin": "出自嬴姓。造父为周穆王驾车有功，受封赵城（今山西洪洞北），其后以邑为氏。宋代为国姓。"
   },
   {
     "surname": "邓",
     "pinyin": "dèng",
     "type": 1,
-    "strokes": 19
+    "strokes": 19,
+    "origin": "出自曼姓。商王武丁封叔父于邓，其后以国为氏。"
   },
   {
     "surname": "邵",
     "pinyin": "shào",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自姬姓。周文王之后召公奭，其后以邑为氏，「召」后作「邵」。"
   },
   {
     "surname": "邹",
     "pinyin": "zōu",
     "type": 1,
-    "strokes": 17
+    "strokes": 17,
+    "origin": "出自曹姓。颛顼后裔曹挟之后，邾国改称邹，其后以国为氏。"
   },
   {
     "surname": "郑",
     "pinyin": "zhèng",
     "type": 1,
-    "strokes": 19
+    "strokes": 19,
+    "origin": "出自姬姓。周宣王弟友封于郑（今陕西华县），其后以国为氏。"
   },
   {
     "surname": "郝",
     "pinyin": "hǎo",
     "type": 1,
-    "strokes": 14
+    "strokes": 14,
+    "origin": "出自风姓。太昊之佐郝省之后，以名为氏。"
   },
   {
     "surname": "郭",
     "pinyin": "guō",
     "type": 1,
-    "strokes": 15
+    "strokes": 15,
+    "origin": "出自姬姓。周文王弟虢叔之后，「虢」转音为「郭」；另有居于城郭者以郭为氏。"
   },
   {
     "surname": "金",
     "pinyin": "jīn",
     "type": 1,
-    "strokes": 8
+    "strokes": 8,
+    "origin": "多源同姓。一支为黄帝之子金天氏之后；一支为匈奴休屠王太子金日磾之后；另有以「金」为氏者。"
   },
   {
     "surname": "钟",
     "pinyin": "zhōng",
     "type": 1,
-    "strokes": 17
+    "strokes": 17,
+    "origin": "出自子姓。宋桓公之后州犁食采于钟离，其后以邑为氏。"
   },
   {
     "surname": "钱",
     "pinyin": "qián",
     "type": 1,
-    "strokes": 16
+    "strokes": 16,
+    "origin": "出自彭姓。彭祖之后孚任周朝钱府上士，以官为氏。"
   },
   {
     "surname": "闵",
@@ -555,61 +632,71 @@
     "surname": "陆",
     "pinyin": "lù",
     "type": 1,
-    "strokes": 16
+    "strokes": 16,
+    "origin": "出自妫姓。田完之后田通受封于陆乡，其后以邑为氏。"
   },
   {
     "surname": "陈",
     "pinyin": "chén",
     "type": 1,
-    "strokes": 16
+    "strokes": 16,
+    "origin": "出自妫姓。周武王封舜帝后裔妫满于陈（今河南淮阳），谥号陈胡公，其后以国为氏。"
   },
   {
     "surname": "陶",
     "pinyin": "táo",
     "type": 1,
-    "strokes": 16
+    "strokes": 16,
+    "origin": "出自妘姓。帝尧后裔受封于陶（今山东定陶），其后以邑为氏。"
   },
   {
     "surname": "雷",
     "pinyin": "léi",
     "type": 1,
-    "strokes": 13
+    "strokes": 13,
+    "origin": "出自方雷氏。黄帝时方雷氏之后，以国为氏。"
   },
   {
     "surname": "韦",
     "pinyin": "wéi",
     "type": 1,
-    "strokes": 9
+    "strokes": 9,
+    "origin": "出自彭姓。颛顼后裔元哲受封于豕韦，其后以国为氏。"
   },
   {
     "surname": "韩",
     "pinyin": "hán",
     "type": 1,
-    "strokes": 17
+    "strokes": 17,
+    "origin": "出自姬姓。周成王弟唐叔虞之后受封于韩原，其后以邑为氏。"
   },
   {
     "surname": "顾",
     "pinyin": "gù",
     "type": 1,
-    "strokes": 21
+    "strokes": 21,
+    "origin": "出自姒姓。夏代顾国之后，以国为氏。"
   },
   {
     "surname": "马",
     "pinyin": "mǎ",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自嬴姓。赵奢封马服君，其子孙以「马服」为氏，后简为马。"
   },
   {
     "surname": "高",
     "pinyin": "gāo",
     "type": 1,
-    "strokes": 10
+    "strokes": 10,
+    "origin": "出自姜姓。齐太公之后公子高，其孙傒以祖父字为氏，为齐国上卿。"
   },
   {
     "surname": "魏",
     "pinyin": "wèi",
     "type": 1,
-    "strokes": 18
+    "strokes": 18,
+    "origin": "出自姬姓。周文王之后毕万受封于魏，其后以邑为氏；战国时魏国为诸侯。"
   },
   {
     "surname": "鲍",
@@ -621,13 +708,15 @@
     "surname": "黄",
     "pinyin": "huáng",
     "type": 1,
-    "strokes": 12
+    "strokes": 12,
+    "origin": "出自嬴姓。伯益后裔受封于黄（今河南潢川），春秋时被楚所灭，子孙以国为氏。"
   },
   {
     "surname": "黎",
     "pinyin": "lí",
     "type": 1,
-    "strokes": 15
+    "strokes": 15,
+    "origin": "出自子姓。商代黎国之后，以国为氏。"
   },
   {
     "surname": "齐",
@@ -639,13 +728,15 @@
     "surname": "龙",
     "pinyin": "lóng",
     "type": 1,
-    "strokes": 16
+    "strokes": 16,
+    "origin": "出自嬴姓。舜帝时董父为豢龙氏，其后以「龙」为氏。"
   },
   {
     "surname": "龚",
     "pinyin": "gōng",
     "type": 1,
-    "strokes": 22
+    "strokes": 22,
+    "origin": "出自姬姓。周文王之后有共伯和，其后以「共」为氏，后加水旁为龚。"
   },
   {
     "surname": "上官",

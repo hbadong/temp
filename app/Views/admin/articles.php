@@ -14,7 +14,12 @@
         <td class="muted"><?= e($r['created_at']) ?></td>
         <td>
           <a href="<?= e(url('admin/article/' . (int) $r['id'] . '/')) ?>">编辑</a> ·
-          <a href="<?= e(url('zhishi/' . rawurlencode($r['slug']) . '/')) ?>" target="_blank">预览</a>
+          <a href="<?= e(url('zhishi/' . rawurlencode($r['slug']) . '/')) ?>" target="_blank">预览</a> ·
+          <form method="post" action="<?= e(url('admin/article/delete')) ?>" style="display:inline">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+            <button type="submit" class="btn-mini" onclick="return confirm('删除《<?= e($r['title']) ?>》？该操作不可恢复。')">删除</button>
+          </form>
         </td>
       </tr>
     <?php endforeach; ?>

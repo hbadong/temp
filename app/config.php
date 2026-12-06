@@ -11,7 +11,13 @@ return [
         'username' => getenv('QM_DB_USER') ?: 'root',
         'password' => getenv('QM_DB_PASS') ?: '',
         'charset'  => 'utf8mb4',
-        'sqlite'   => __DIR__ . '/../storage/qiming.sqlite',
+        // 连接排序规则必须与库表一致。DSN 的 charset 只发 SET NAMES utf8mb4，
+        // 排序规则会落回服务端默认值（MySQL 8 是 utf8mb4_0900_ai_ci，MariaDB 是
+        // utf8mb4_general_ci），与 utf8mb4_unicode_ci 的库表混用时，排序、去重、
+        // LIKE 的结果可能不一致。
+        'collation' => getenv('QM_DB_COLLATION') ?: 'utf8mb4_unicode_ci',
+        // 允许用 QM_SQLITE 指向本地磁盘：库放在网络盘（NFS）上时，随机页读延迟会拖垮整站响应
+        'sqlite'   => getenv('QM_SQLITE') ?: __DIR__ . '/../storage/qiming.sqlite',
     ],
     'app' => [
         'name'       => '起名网',
@@ -28,6 +34,11 @@ return [
         'beian'      => getenv('QM_BEIAN') ?: '',
         'pay_mode'   => getenv('QM_PAY_MODE') ?: 'mock',
         'pay_sign_key' => getenv('QM_PAY_SIGN_KEY') ?: 'change-me-in-production',
+        // 整页输出缓存：内容页在 TTL 内不变，命中时不进路由、不建数据库连接。
+        // 私有与接口路径（/admin、/api、/pay、/jieguo，以及含 /search 的路径）永不走缓存。
+        // 内容重新生成或后台保存文章后会整体失效，见 PageCache::flush()。
+        'page_cache'      => (getenv('QM_PAGE_CACHE') ?: '0') !== '0',
+        'page_cache_ttl'  => (int) (getenv('QM_PAGE_CACHE_TTL') ?: 600),
         // 命理口径（可配置，避免写死单一流派）
         'day_boundary_hour' => 23,   // 子时换日：23 表示 23:00 起算次日
         'wuxing_mode'       => 'ganzhi', // ganzhi=天干+地支本气；canggan=计入藏干

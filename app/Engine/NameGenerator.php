@@ -2,7 +2,7 @@
 /**
  * 名字生成器。
  * 全部基于本地字库与规则计算，不调用任何外部服务，结果可复现。
- * 流程：候选池筛选 → 组合 → 六维打分 → 排序取前 N。
+ * 流程：候选池筛选 → 组合 → 八维打分 → 排序取前 N。
  */
 final class NameGenerator
 {
@@ -124,6 +124,7 @@ final class NameGenerator
         $limit  = max(1, min(500, (int) ($opt['limit'] ?? 100)));
         $fixed  = array_values(array_filter((array) ($opt['fixed'] ?? []), static fn($c) => $c !== ''));
         $exclude = (array) ($opt['exclude'] ?? []);
+        $avoidTrendy = (bool) ($opt['avoid_trendy'] ?? false);
         $bazi   = (array) ($opt['bazi'] ?? []);
         $xiyong = $bazi['strength']['xiyong'] ?? [];
 
@@ -141,6 +142,10 @@ final class NameGenerator
             if (in_array($c, $exclude, true) || in_array($c, $surChars, true)) {
                 continue;
             }
+            // 避开网红字（梓/涵/萱/诺 一类高频撞名用字）
+            if ($avoidTrendy && (int) ($d['is_trendy'] ?? 0) === 1) {
+                continue;
+            }
             if ($sex === 'm' && $d['gender'] === 'f') {
                 continue;
             }
@@ -152,13 +157,21 @@ final class NameGenerator
             }
             $pool[] = $d;
         }
+        // 忌神字直接不进池（补忌神反损命局），可显著缩小组合规模
+        $jishen = $bazi['strength']['ji'] ?? ($bazi['strength']['jishen'] ?? []);
+        if ($jishen) {
+            $pool = array_values(array_filter($pool, static fn($d) => !in_array($d['wuxing'], $jishen, true)));
+        }
+
         // 喜用五行优先，其余随后；池上限用于控制组合规模
         usort($pool, static function ($a, $b) use ($xiyong) {
             $pa = in_array($a['wuxing'], $xiyong, true) ? 0 : 1;
             $pb = in_array($b['wuxing'], $xiyong, true) ? 0 : 1;
             return $pa === $pb ? strcmp($a['char'], $b['char']) : $pa <=> $pb;
         });
-        $pool = array_slice($pool, 0, 110);
+        // 池上限：喜用字全保留，其余按上限补齐，控制组合规模（组合数为池大小的平方）
+        $poolCap = max(60, min(200, (int) ($opt['pool_cap'] ?? 140)));
+        $pool = array_slice($pool, 0, $poolCap);
 
         // 固定字数据：字库未收录时用占位行（笔画记为 0，五格整体不计算）
         $fixedData = [];
@@ -219,7 +232,8 @@ final class NameGenerator
                 $chars,
                 $wuge,
                 $bazi,
-                $namePoems
+                $namePoems,
+                $sex
             );
 
             $results[] = [
@@ -227,13 +241,19 @@ final class NameGenerator
                 'pinyin'  => implode(' ', array_map(static fn($d) => $d['pinyin'], $chars)),
                 'wuxing'  => implode('', array_map(static fn($d) => $d['wuxing'], $chars)),
                 'chars'   => array_map(static fn($d) => [
-                    'char'    => $d['char'],
-                    'pinyin'  => $d['pinyin'],
-                    'wuxing'  => $d['wuxing'],
-                    'strokes' => (int) $d['kangxi_strokes'],
-                    'meaning' => $d['meaning'],
+                    'char'      => $d['char'],
+                    'pinyin'    => $d['pinyin'],
+                    'wuxing'    => $d['wuxing'],
+                    'strokes'   => (int) $d['kangxi_strokes'],
+                    'meaning'   => $d['meaning'],
+                    'radical'   => $d['radical'] ?? '',
+                    'imagery'   => $d['imagery'] ?? '',
+                    'structure' => $d['structure'] ?? '',
+                    'is_trendy' => (int) ($d['is_trendy'] ?? 0),
                 ], $chars),
                 'score'   => $score['total'],
+                'culture' => $score['culture'],
+                'metaphysics' => $score['metaphysics'],
                 'dims'    => $score['dims'],
                 'tags'    => $score['tags'],
                 'wuge'    => $wuge,
@@ -242,7 +262,14 @@ final class NameGenerator
             ];
         }
 
-        usort($results, static fn($a, $b) => $b['score'] <=> $a['score']);
+        usort($results, static function ($a, $b) {
+            if ($b['score'] !== $a['score']) {
+                return $b['score'] <=> $a['score'];
+            }
+            $ta = array_sum(array_column($a['chars'], 'is_trendy'));
+            $tb = array_sum(array_column($b['chars'], 'is_trendy'));
+            return $ta <=> $tb;
+        });
 
         // 同字异序（如「泉浩」与「浩泉」）视为同一组合，仅保留得分较高者
         $byKey = [];
@@ -253,7 +280,10 @@ final class NameGenerator
             }
         }
 
-        return self::diversify(array_values($byKey), $limit);
+        // 多样性挑选可能把高分的「补位」项放到末尾，这里统一再按总分降序，保证结果有序
+        $picked = self::diversify(array_values($byKey), $limit);
+        usort($picked, static fn($a, $b) => $b['score'] <=> $a['score']);
+        return $picked;
     }
 
     /** 名字的字集合指纹（与顺序无关） */
@@ -298,6 +328,7 @@ final class NameGenerator
             foreach ($picked as $p) {
                 $have[$p['name']] = true;
             }
+            // 补位时放宽一倍限额（而非完全取消），避免结果被少数几个字堆满
             foreach ($results as $r) {
                 if (count($picked) >= $limit) {
                     break;
@@ -305,8 +336,18 @@ final class NameGenerator
                 if (isset($have[$r['name']])) {
                     continue;
                 }
+                $first = mb_substr($r['name'], 0, 1);
+                $wx = $r['wuxing'];
+                if (($firstCount[$first] ?? 0) >= $maxFirst * 2) {
+                    continue;
+                }
+                if (($wxCount[$wx] ?? 0) >= $maxWx * 2) {
+                    continue;
+                }
                 $picked[] = $r;
                 $have[$r['name']] = true;
+                $firstCount[$first] = ($firstCount[$first] ?? 0) + 1;
+                $wxCount[$wx] = ($wxCount[$wx] ?? 0) + 1;
             }
         }
         return $picked;
@@ -320,8 +361,7 @@ final class NameGenerator
             $parts[] = '「' . $d['char'] . '」' . $d['meaning'];
         }
         $s = implode('；', $parts) . '。';
-        $p = reset($poems);
-        if ($p) {
+        foreach ($poems as $p) {
             $s .= '可取意于' . $p['source'] . '「' . $p['line'] . '」。';
         }
         return $s;

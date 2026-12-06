@@ -21,13 +21,14 @@ final class QimingController
         'zyqm' => [
             'title' => '周易起名',
             'h1'    => '周易起名',
-            'desc'  => '在八字喜用基础上叠加卦象偏好，生成兼具音形义的名字方案。',
+            // 注意：本版未实现卦象推演，文案与实现保持一致，不宣称未实现的能力
+            'desc'  => '以《周易》取名的传统思路为参照，在八字喜用基础上兼顾音形义，生成名字方案。',
             'need_name' => false,
         ],
         'xmpd' => [
             'title' => '姓名测试打分',
             'h1'    => '姓名测试打分',
-            'desc'  => '输入已有姓名与出生信息，按音韵、字义、五行、五格、生肖、字形六维给出评分与逐项分析。',
+            'desc'  => '输入已有姓名与出生信息，按音韵、字义、搭配、独特、五行、五格、生肖、字形八维给出评分与逐项分析。',
             'need_name' => true,
         ],
     ];
@@ -40,6 +41,7 @@ final class QimingController
             return;
         }
         view('qiming/form', [
+            'breadcrumb' => ['首页' => '/', self::SCENES[$scene]['h1'] => ''],
             'title'  => self::SCENES[$scene]['title'] . ' · ' . app('name'),
             'scene'  => $scene,
             'meta'   => self::SCENES[$scene],
@@ -99,22 +101,37 @@ final class QimingController
             $fixedChars = array_slice($fixedChars, 0, 1);
         }
 
+        // 真太阳时：填了出生地经度才校正，未填则沿用北京时间
+        $lon = post('birth_lon');
+        $solar = null;
+        if ($lon !== '' && is_numeric($lon) && (float) $lon >= 73 && (float) $lon <= 135) {
+            $solar = SolarTime::correct(date('Y-m-d H:i', $ts), (float) $lon);
+        }
+
         return [
             'scene'      => $scene,
             'surname'    => $surname,
             'given_name' => $givenName,
             'datetime'   => date('Y-m-d H:i', $ts),
+            'solar'      => $solar,
+            'datetime_true' => $solar['datetime'] ?? date('Y-m-d H:i', $ts),
             'sex'        => $sex,
             'place'      => mb_substr(post('birth_place'), 0, 32),
             'length'     => post('name_length', '2') === '1' ? 1 : 2,
             'fixed'      => $fixedChars,
+            'avoid_trendy' => post('avoid_trendy') === '1',
+            'lon'        => $lon,
         ];
     }
 
     public function submit(): void
     {
         $in = $this->collect();
-        $bazi = Bazi::compute($in['datetime']);
+        $bazi = Bazi::compute($in['datetime_true']);
+        // 真太阳时校正信息随排盘一起留档，结果页据此说明时柱依据
+        if (!empty($in['solar'])) {
+            $bazi['solar'] = $in['solar'];
+        }
 
         $isTest = self::SCENES[$in['scene']]['need_name'];
         $freeLimit = (int) app('free_sample');
@@ -123,7 +140,8 @@ final class QimingController
         if ($isTest) {
             $report = self::scoreExistingName($in, $bazi);
             $free = ['report' => $report];
-            $paid = ['report' => $report];
+            // 姓名测试评的是「这一个名字」，不存在候选方案数，付费墙文案走另一套
+            $paid = ['report' => $report, 'kind' => 'test'];
         } else {
             $names = NameGenerator::generate([
                 'surname' => $in['surname'],
@@ -132,12 +150,29 @@ final class QimingController
                 'length'  => $in['length'],
                 'fixed'   => $in['fixed'],
                 'limit'   => $paidTotal,
+                'avoid_trendy' => $in['avoid_trendy'],
             ]);
             if (!$names) {
                 json_fail('字库中未找到符合条件的用字，请调整条件后重试');
             }
-            $free = ['samples' => array_slice($names, 0, $freeLimit), 'total' => count($names)];
-            $paid = ['names' => $names, 'total' => count($names)];
+            $free = [
+                'samples' => array_slice($names, 0, $freeLimit),
+                'total'   => count($names),
+                // 留档原始条件，结果页「换一批」据此原样重投，无需用户重填
+                'input'   => [
+                    'scene'        => $in['scene'],
+                    'surname'      => $in['surname'],
+                    'birth_date'   => substr($in['datetime'], 0, 10),
+                    'birth_hour'   => (string) (int) substr($in['datetime'], 11, 2),
+                    'birth_lon'    => $in['lon'] === null ? '' : (string) $in['lon'],
+                    'birth_place'  => $in['place'],
+                    'sex'          => (string) $in['sex'],
+                    'name_length'  => (string) $in['length'],
+                    'fixed_chars'  => implode('', $in['fixed']),
+                    'avoid_trendy' => $in['avoid_trendy'] ? '1' : '',
+                ],
+            ];
+            $paid = ['names' => $names, 'total' => count($names), 'kind' => 'naming'];
         }
 
         $now = date('Y-m-d H:i:s');
@@ -214,7 +249,7 @@ final class QimingController
             ];
         }
 
-        $score = NameScorer::score($surData, $nameData, $wuge, $bazi, $namePoems);
+        $score = NameScorer::score($surData, $nameData, $wuge, $bazi, $namePoems, ((int) ($in['sex'] ?? 1)) === 1 ? 'm' : 'f');
 
         return [
             'full_name'  => $in['surname'] . $in['given_name'],
@@ -226,6 +261,10 @@ final class QimingController
             ], $nameData),
             'wuge'       => $wuge,
             'score'      => $score['total'],
+            // 命理分（五行·五格·生肖）与文化分（音韵·字义·搭配·独特·字形）必须一并带出：
+            // 结果页按这两个字段分栏呈现，漏传会让两个分数恒显示 0，与八维明细自相矛盾。
+            'metaphysics' => $score['metaphysics'],
+            'culture'    => $score['culture'],
             'dims'       => $score['dims'],
             'tags'       => $score['tags'],
             'poems'      => $namePoems,

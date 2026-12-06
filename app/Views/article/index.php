@@ -1,3 +1,11 @@
+<?php
+if (isset($pages, $page) && $pages > 1) {
+    $pageRel = [];
+    if ($page > 1)      { $pageRel['prev'] = 'zhishi/?p=' . ($page - 1); }
+    if ($page < $pages) { $pageRel['next'] = 'zhishi/?p=' . ($page + 1); }
+}
+?>
+<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
 <div class="card">
   <h1>起名知识</h1>
   <p class="muted">排盘、五行、五格、笔画口径等基础问题的说明。</p>

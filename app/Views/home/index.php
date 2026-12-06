@@ -16,7 +16,7 @@ $price = (float) app('price');
     <p>八字排盘按立春换年、节气换月推四柱，五行喜用按十神配比估算，
        候选字取自本地字库并逐字给出康熙笔画与五行依据。</p>
     <ul class="hero-points">
-      <li>六维打分，逐项可查</li>
+      <li>八维打分，逐项可查</li>
       <li>诗词出处溯源</li>
       <li>免注册看 4 组方案</li>
     </ul>
@@ -143,8 +143,8 @@ $price = (float) app('price');
     <?php foreach ([
         ['qiming/baobao/', '宝', '宝宝起名', '按生辰八字与喜用五行筛选用字，免费看 4 组完整方案'],
         ['qiming/bazi/',   '八', '八字起名', '先排四柱，再按日主强弱确定喜用神，缺什么补什么'],
-        ['qiming/zhouyi/', '易', '周易起名', '在八字喜用基础上叠加卦象偏好，兼顾音形义'],
-        ['ceshi/xingming/', '测', '姓名测试', '六维打分模型，逐项给出评分依据'],
+        ['qiming/zhouyi/', '易', '周易起名', '以《周易》取名的传统思路为参照，兼顾音形义'],
+        ['ceshi/xingming/', '测', '姓名测试', '八维打分模型，逐项给出评分依据'],
     ] as $c): ?>
       <a class="entry-card" href="<?= e(url($c[0])) ?>">
         <span class="ico"><?= e($c[1]) ?></span>
@@ -168,7 +168,7 @@ $price = (float) app('price');
       <div class="card-body">
         <div class="surname-grid">
           <?php foreach ($hotSurnames as $sn): ?>
-            <a href="<?= e(url('qiming/baobao/?surname=' . rawurlencode($sn))) ?>"><?= e($sn) ?></a>
+            <a href="<?= e(url('xingshi/' . rawurlencode($sn) . '/')) ?>"><?= e($sn) ?></a>
           <?php endforeach; ?>
         </div>
       </div>
@@ -212,7 +212,7 @@ $price = (float) app('price');
       <div class="pc-price"><em>¥<?= e(number_format($price, 2)) ?></em><small>单次订单</small></div>
       <ul class="pc-list">
         <li>全部候选方案与排序依据</li>
-        <li>六维打分明细（音韵 / 字义 / 五行 / 五格 / 生肖 / 字形）</li>
+        <li>八维打分明细（音韵 / 字义 / 搭配 / 独特 / 五行 / 五格 / 生肖 / 字形）</li>
         <li>每个字的康熙笔画与五行归属</li>
         <li>诗词出处与寓意解析</li>
       </ul>
@@ -248,6 +248,30 @@ $price = (float) app('price');
 <section class="section">
   <div class="section-head">
     <span class="sec-num">伍</span>
+    <h2>依据与边界</h2>
+    <a class="more" href="<?= e(url('about/')) ?>">方法与数据 →</a>
+  </div>
+  <div class="card">
+    <div class="model-grid">
+      <?php foreach ([
+          ['数据来源可查', '字音取自 Unicode Unihan 数据库，简体笔画取自 cnchar 开源字库，两个源都做过逐字比对；诗词出处逐句校对后录入，不收录无法核实的条目。'],
+          ['算法口径固定', '排盘按立春换年、太阳黄经每 30° 换月、儒略日推日柱；节气用 Meeus 太阳视黄经公式，不依赖任何外部历法库。'],
+          ['结果可复现', '同一组输入永远得到同一组结果；八维评分权重逐项公开，每个名字的用字依据在结果页展开。'],
+          ['两类分数分开', '文化分（音韵·字义·搭配·独特·字形）你可以自己判断；命理分（五行·五格·生肖）属民俗参考。两者不混成一个数字。'],
+      ] as $m): ?>
+        <div class="model-item">
+          <b><?= e($m[0]) ?></b>
+          <p><?= e($m[1]) ?></p>
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <p class="muted" style="margin-top:12px">完整的算法口径、数据来源与能力边界，见 <a href="<?= e(url('about/')) ?>">关于本站 · 方法与数据</a>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">陆</span>
     <h2>起名常用字</h2>
     <a class="more" href="<?= e(url('search/')) ?>">全部字库 →</a>
   </div>
@@ -264,7 +288,7 @@ $price = (float) app('price');
 
 <section class="section">
   <div class="section-head">
-    <span class="sec-num">陆</span>
+    <span class="sec-num">柒</span>
     <h2>起名知识</h2>
     <a class="more" href="<?= e(url('zhishi/')) ?>">全部文章 →</a>
   </div>
@@ -280,21 +304,104 @@ $price = (float) app('price');
 
 <section class="section">
   <div class="section-head">
-    <span class="sec-num">柒</span>
+    <span class="sec-num">捌</span>
+    <h2>分类索引</h2>
+  </div>
+  <div class="entry-grid">
+    <?php foreach ([
+        ['zidian/',    '汉字大全', '按五行 / 部首 / 笔画 / 拼音 / 结构五种维度查起名用字'],
+        ['zidian/juhe/', '用字聚合索引', '全部收录字按拼音首字母铺开，一页检索'],
+        ['tag/',       '标签聚合', '按语义域、气质与名字标签交叉索引字与名字'],
+        ['xiaoming/',  '小名乳名', '叠字、小X、阿X三种构词方式，只求叫起来顺口'],
+        ['wangming/',  '网名', '修饰字加意象字，求辨识度不求寓意'],
+        ['youximing/', '游戏名', '刚健意象双字与「单字+后缀」结构'],
+        ['chongwuming/', '宠物名', '叠字与轻盈意象双字'],
+        ['yingwenming/', '英文名', '8822 个英文名，按首字母与性别筛选'],
+        ['yingwenming/pinyin/', '拼音署名', '护照、机票、签证、论文署名的四种写法'],
+        ['gongsi/',    '公司起名', '字号+行业词+组织形式，按 16 个行业分面'],
+        ['dianpu/',    '店铺起名', '字号+业态后缀，按 16 个行业分面'],
+        ['pinpai/',    '品牌起名', '两字字号，取字限定在大气语义域'],
+        ['shangbiao/', '商标起名', '尼斯分类 45 个类别 + 显著性规则'],
+        ['xingshi/',   '姓氏大全', '姓氏笔画、拼音与源流，直达该姓高分名字'],
+        ['shici/',     '诗词起名', '诗经、楚辞、唐诗、宋词等逐句核验的起名出处'],
+        ['shengxiao/', '生肖起名', '十二生肖宜用字根与忌用字根，附对应部首用字'],
+        ['wuxing/',    '五行起名', '金木水火土用字分类与补五行的判断方法'],
+        ['paihang/',   '名字排行榜', '按综合、性别、五行维度的高分名字榜单'],
+    ] as $m): ?>
+      <a class="entry-card" href="<?= e(url($m[0])) ?>">
+        <h3 style="margin-bottom:2px"><?= e($m[1]) ?></h3>
+        <p class="muted"><?= e($m[2]) ?></p>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">玖</span>
     <h2>常见问题</h2>
   </div>
   <div class="faq">
     <?php foreach ([
-        ['起名结果是怎么生成的？', '由本站内置的字库与规则算法计算得出：先排四柱定五行喜用，再从字库中筛选符合喜用、笔画、音韵要求的字，按六维模型打分排序。全过程在服务器本地完成，不调用任何外部接口。'],
+        ['起名结果是怎么生成的？', '由本站内置的字库与规则算法计算得出：先排四柱定五行喜用，再从字库中筛选符合喜用、笔画、音韵要求的字，按八维模型（音韵、字义、搭配、独特、五行、五格、生肖、字形）打分排序。其中「搭配」维度专门判断两字语义域是否相承、气质与性别倾向是否一致，用来避免机器拼字常见的「语义不搭」。全过程在服务器本地完成，不调用任何外部接口。'],
         ['同一个出生信息，每次结果都一样吗？', '一样。排盘与打分都是确定性计算，同一组输入会得到同一组结果。候选字在满足条件时会有随机挑选，但打分与排序规则固定。'],
-        ['免费能看多少？', '免注册即可看到 4 组完整方案，包含名字、拼音、五行、总分与简评。解锁后可查看全部候选方案以及六维打分明细、康熙笔画、诗词出处等完整依据。'],
+        ['免费能看多少？', '免注册即可看到 4 组完整方案，包含名字、拼音、五行、总分与简评。解锁后可查看全部候选方案以及八维打分明细、康熙笔画、诗词出处等完整依据。'],
         ['八字排盘的口径是什么？', '年柱以立春换年，月柱按太阳黄经每 30° 换月，日柱由儒略日推算（子时换日默认 23:00），时柱按五鼠遁推算。这是常见的四柱排盘口径之一，不同流派在换日时点上可能略有差异。'],
         ['结果能当作命理结论吗？', '不能。本站结果属民俗文化参考，五行喜用为简化模型估算，不构成命理结论、人生预测或任何决策依据。'],
+        ['你们的数据是从哪来的？', '字库的字音取自 Unicode Unihan 数据库，简体笔画取自 cnchar 开源字库，两个源都拿原字库逐字比对过，谁在哪个字段上更准是有数据支撑的；诗词出处逐句校对后录入，英文名与宠物名来自公开词表。完整的来源、校验情况与授权说明见「关于本站 · 方法与数据」。'],
+        ['怎么判断结果靠不靠谱？', '分两类看。文化分（音韵·字义·搭配·独特·字形）是可自行判断的——念着顺不顺、字义正不正向、字形匀不匀称，你自己就能验证；命理分（五行·五格·生肖）属传统民俗框架，不是科学结论。本站把两类分数分开列，不混成一个数字，所有口径与权重都在「关于本站」页公开，可对照复核。'],
     ] as $i => $f): ?>
       <details class="faq-item"<?= $i === 0 ? ' open' : '' ?>>
         <summary><?= e($f[0]) ?></summary>
         <div class="faq-body"><p><?= e($f[1]) ?></p></div>
       </details>
     <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="section" id="quanzhan-suoyin">
+  <div class="section-head">
+    <span class="sec-num">拾</span></span>
+    <h2>全站索引</h2>
+    <span class="muted" style="font-size:12px">按层级铺开，可直接进入任一层</span>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>姓氏索引</h3><span class="muted" style="font-size:12px"><?= count($indexSurnames) ?> 个姓氏</span></div>
+    <div class="chips">
+      <?php foreach ($indexSurnames as $s): ?>
+        <a class="tag" href="<?= e(url('xingshi/' . rawurlencode($s['surname']) . '/')) ?>"><?= e($s['surname']) ?><span class="muted"><?= e($s['pinyin']) ?></span></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>分面索引</h3><span class="muted" style="font-size:12px">按维度直接进入分面页</span></div>
+    <?php foreach ($indexFacets as $group => $items): ?>
+      <p class="muted" style="margin:10px 0 4px;font-size:13px"><?= e($group) ?></p>
+      <div class="chips">
+        <?php foreach ($items as $it): ?>
+          <a class="tag" href="<?= e(url($it['url'])) ?>"><?= e($it['label']) ?></a>
+        <?php endforeach; ?>
+      </div>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>汉字索引</h3><span class="muted" style="font-size:12px">高频 <?= count($indexChars) ?> 字 · <a href="<?= e(url('zidian/juhe/')) ?>">全部 <?= (int) $stats['chars'] ?> 字 →</a></span></div>
+    <div class="chips">
+      <?php foreach ($indexChars as $c): ?>
+        <a class="tag" href="<?= e(url('zi/' . rawurlencode($c['char']) . '/')) ?>"><?= e($c['char']) ?><span class="muted"><?= e($c['wuxing']) ?></span></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>高分名字索引</h3><span class="muted" style="font-size:12px">按综合评分排序</span></div>
+    <div class="chips">
+      <?php foreach ($indexNames as $n): ?>
+        <a class="tag" href="<?= e(url('mingzi/' . (int) $n['id'] . '/')) ?>"><?= e($n['name']) ?><span class="muted"><?= (int) $n['score'] ?></span></a>
+      <?php endforeach; ?>
+    </div>
   </div>
 </section>

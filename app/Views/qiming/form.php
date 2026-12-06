@@ -1,4 +1,4 @@
-<div class="breadcrumb"><a href="<?= e(url('/')) ?>">首页</a> / <?= e($meta['h1']) ?></div>
+<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
 <div class="grid grid-2" style="align-items:start">
   <div class="card">
     <h1 style="font-size:22px"><?= e($meta['h1']) ?></h1>
@@ -17,7 +17,7 @@
         <div class="form-row">
           <label>名字</label>
           <input type="text" name="given_name" maxlength="4" placeholder="如：子涵" required>
-          <div class="form-hint">1–2 个汉字，将按六维模型打分</div>
+          <div class="form-hint">1–2 个汉字，将按八维模型打分</div>
         </div>
       <?php else: ?>
         <div class="form-row">
@@ -29,8 +29,8 @@
         </div>
         <div class="form-row">
           <label>辈分字（可选）</label>
-          <input type="text" name="fixed_chars" maxlength="2" placeholder="如：德">
-          <div class="form-hint">填写后该字会固定出现在名字中，另一个字由系统筛选</div>
+          <input type="text" name="fixed_chars" maxlength="1" placeholder="如：德">
+          <div class="form-hint">填写后该字会固定为名字的第一个字，另一个字由系统筛选（只取 1 个字）</div>
         </div>
       <?php endif; ?>
 
@@ -67,7 +67,21 @@
       <div class="form-row">
         <label>出生地（可选）</label>
         <input type="text" name="birth_place" maxlength="32" placeholder="如：浙江杭州">
-        <div class="form-hint">仅作记录，本版按北京时间排盘，未做真太阳时校正</div>
+        <div class="form-hint">仅作记录，不参与计算</div>
+      </div>
+
+      <div class="form-row">
+        <label>出生地经度（可选）</label>
+        <input type="number" name="birth_lon" step="0.01" min="73" max="135" placeholder="如：116.40">
+        <div class="form-hint">填写后按真太阳时校正时柱：经度每偏离东经 120° 一度相差 4 分钟，再叠加均时差。不填则按北京时间排盘。</div>
+      </div>
+
+      <div class="form-row">
+        <label>用字偏好</label>
+        <div class="radio-group">
+          <label><input type="checkbox" name="avoid_trendy" value="1"> 避开网红高频字</label>
+        </div>
+        <div class="form-hint">排除近年撞名率偏高的用字（如梓、涵、萱、诺一类）</div>
       </div>
 
       <button type="submit" class="btn btn-block">开始起名</button>
@@ -83,7 +97,7 @@
         <li>按公历生日与时辰排出年、月、日、时四柱，年柱以立春换年，月柱按太阳黄经每 30° 换月。</li>
         <li>统计八字五行分布，按十神同类/异类配比与月令加权估算日主强弱，得出喜用与忌神。</li>
         <li>从本地字库筛选性别适配、未被排除的候选字，优先取喜用五行的字。</li>
-        <li>组合后逐名计算音韵、字义、五行、五格、生肖、字形六维得分，按总分排序。</li>
+        <li>组合后逐名计算音韵、字义、搭配、独特、五行、五格、生肖、字形八维得分，按总分排序。</li>
       </ol>
     </div>
     <div class="card">

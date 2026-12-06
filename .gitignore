@@ -21,3 +21,13 @@ node_modules/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 字库构建期产物（可由 tools/ 下的脚本重新生成，不入库）
+tools/node_modules/
+tools/package-lock.json
+tools/unihan/
+tools/__pycache__/
+tools/merged.tsv
+
+# sitemap 构建期产物（由 bin/gen_seo.php / bin/build_data.php / bin/install.php 生成）
+/public/sitemap.xml

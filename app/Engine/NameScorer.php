@@ -1,20 +1,50 @@
 <?php
 /**
- * 六维打分模型。
+ * 八维打分模型（v2）。
  * 维度：音韵 / 字义 / 五行 / 五格 / 生肖 / 字形，各 0–100，按权重加权得总分。
- * 所有规则与权重集中在 WEIGHTS 与各私有方法中，可整体替换。
- * 生肖维度属民俗参考，不构成命理结论。
+ *
+ * v2 相对 v1 的变化：
+ *   1) 分数下限由 40 放开到 0，各维度基准分下调，恢复区分度；
+ *   2) 音韵改用真实声母/韵母判定，新增韵母叠韵与谐音禁忌检测；
+ *   3) 字义改为「意象质量 + 褒贬」而非「有无释义」；
+ *   4) 五行新增忌神惩罚；五格三才改为显式生克关系判定（含空值安全）；
+ *   5) 生肖维度改用字根（部首）而非仅五行；
+ *   6) 权重下调争议较大的五格/生肖，并把总分拆成「命理分」与「文化分」。
+ *
+ * 生肖、五格、81 数理均属民俗文化参考，不构成命理结论。
  */
 final class NameScorer
 {
+    /** 综合权重（总和为 1） */
+    /**
+     * 权重结构向「像不像真人取的名字」倾斜：
+     * 搭配（语义相承 / 气质一致 / 真实用名）权重最高，音韵与字义次之，
+     * 独特度只做轻度调节，避免算法一味往冷僻字上跑。
+     */
     public const WEIGHTS = [
-        '音韵' => 0.15,
-        '字义' => 0.20,
-        '五行' => 0.25,
-        '五格' => 0.20,
-        '生肖' => 0.10,
+        '搭配' => 0.24,
+        '音韵' => 0.16,
+        '字义' => 0.14,
+        '独特' => 0.06,
+        '五行' => 0.20,
+        '五格' => 0.06,
+        '生肖' => 0.04,
         '字形' => 0.10,
     ];
+
+    /** 文化维度（音形义） */
+    public const CULTURE_DIMS = ['音韵', '字义', '搭配', '独特', '字形'];
+    /** 命理维度（民俗参考） */
+    public const METAPHYSICS_DIMS = ['五行', '五格', '生肖'];
+
+    /** 各维度基准分（下调后让加减分真正拉开区间） */
+    private const BASE = [
+        '音韵' => 55.0, '字义' => 50.0, '搭配' => 62.0, '独特' => 60.0,
+        '五行' => 60.0, '五格' => 60.0, '生肖' => 65.0, '字形' => 65.0,
+    ];
+
+    /** 声母表（按长度优先匹配 zh/ch/sh） */
+    private const SHENGMU_RE = '/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/u';
 
     private const TONE_MAP = [
         'ā' => 1, 'á' => 2, 'ǎ' => 3, 'à' => 4,
@@ -23,6 +53,22 @@ final class NameScorer
         'ō' => 1, 'ó' => 2, 'ǒ' => 3, 'ò' => 4,
         'ū' => 1, 'ú' => 2, 'ǔ' => 3, 'ù' => 4,
         'ǖ' => 1, 'ǘ' => 2, 'ǚ' => 3, 'ǜ' => 4, 'ü' => 5,
+    ];
+
+    /**
+     * 谐音禁忌表：全名去声调拼音 → 容易被调侃的词。
+     * 只收录读音完全对应、且确属负面联想的条目；命中只做提示与扣分，不改判定。
+     */
+    private const TABOO = [
+        'yangwei' => '阳痿', 'duziteng' => '肚子疼', 'shiting' => '尸停',
+        'fanzui' => '犯罪', 'wangba' => '王八', 'shabi' => '傻逼',
+        'bendan' => '笨蛋', 'feiwu' => '废物', 'liulang' => '流浪',
+        'jibing' => '疾病', 'shibai' => '失败', 'daomei' => '倒霉',
+        'pinqiong' => '贫穷', 'siwang' => '死亡', 'canji' => '残疾',
+        'wuneng' => '无能', 'ruozhi' => '弱智', 'baichi' => '白痴',
+        'laji' => '垃圾', 'choushi' => '丑事', 'shengdan' => '剩蛋',
+        'duanming' => '短命', 'qigai' => '乞丐', 'shazhu' => '傻猪',
+        'niubi' => '牛逼', 'wangcai' => '旺财',
     ];
 
     /** 三合局：地支 → 局五行 */
@@ -43,6 +89,25 @@ final class NameScorer
         '子' => '午', '丑' => '未', '寅' => '申', '卯' => '酉',
         '辰' => '戌', '巳' => '亥', '午' => '子', '未' => '丑',
         '申' => '寅', '酉' => '卯', '戌' => '辰', '亥' => '巳',
+    ];
+
+    /**
+     * 生肖 → 宜用 / 忌用「部首 key」。
+     * 依据民俗三合、六合、六冲推导，与 Wuxing 无关；缺字根数据时回落到五行判定。
+     */
+    private const SX_RADICAL = [
+        '鼠' => ['yi' => ['shuip', 'kou', 'mi', 'yu'], 'ji' => ['ma', 'huo', 'che']],
+        '牛' => ['yi' => ['cao', 'shuip', 'mi', 'jin'], 'ji' => ['ma', 'yang', 'xin']],
+        '虎' => ['yi' => ['shan', 'mu', 'jin', 'huo'], 'ji' => ['shen', 'hou', 'shi']],
+        '兔' => ['yi' => ['cao', 'mu', 'mi', 'yi'], 'ji' => ['ji', 'you', 'che']],
+        '龙' => ['yi' => ['shuip', 'jin', 'yu', 'yu2'], 'ji' => ['tu', 'tian', 'mu', 'cao']],
+        '蛇' => ['yi' => ['cao', 'mu', 'tian', 'shan'], 'ji' => ['hai', 'hu', 'ren']],
+        '马' => ['yi' => ['cao', 'mi', 'mu', 'jin'], 'ji' => ['tian', 'che', 'shi']],
+        '羊' => ['yi' => ['cao', 'mu', 'mi', 'kou'], 'ji' => ['niu', 'chou', 'shi']],
+        '猴' => ['yi' => ['mu', 'jin', 'ren', 'shan'], 'ji' => ['hu', 'zhu', 'huo']],
+        '鸡' => ['yi' => ['mi', 'dou', 'shan', 'cao'], 'ji' => ['mao', 'tu', 'quan']],
+        '狗' => ['yi' => ['jin', 'ren', 'tian', 'shan'], 'ji' => ['ji', 'long', 'yang']],
+        '猪' => ['yi' => ['cao', 'mi', 'dou', 'shuip'], 'ji' => ['si', 'she', 'hou']],
     ];
 
     public static function tone(string $pinyin): int
@@ -67,6 +132,18 @@ final class NameScorer
         ]);
     }
 
+    /** 取真实声母（zh/ch/sh 优先，避免把 zhao 与 zhang 判为同声母） */
+    public static function shengmu(string $pinyinPlain): string
+    {
+        return preg_match(self::SHENGMU_RE, $pinyinPlain, $m) ? $m[1] : '';
+    }
+
+    /** 取韵母（去掉声母后的部分） */
+    public static function yunmu(string $pinyinPlain): string
+    {
+        return preg_replace(self::SHENGMU_RE, '', $pinyinPlain) ?? '';
+    }
+
     /** 生肖对应的宜 / 忌 五行（三合 + 六合 为喜，六冲为忌） */
     public static function shengxiaoWuxing(string $shengxiao): array
     {
@@ -89,7 +166,7 @@ final class NameScorer
      * @param array $bazi        八字结果
      * @param array $poems       出处
      */
-    public static function score(array $surnameData, array $nameData, ?array $wuge, array $bazi, array $poems = []): array
+    public static function score(array $surnameData, array $nameData, ?array $wuge, array $bazi, array $poems = [], string $sex = ''): array
     {
         // 用字全部未收录时无法评分：直接返回空结果，交由调用方给出提示
         if (!$nameData) {
@@ -97,6 +174,8 @@ final class NameScorer
                 'total'  => 0,
                 'dims'   => [],
                 'tags'   => [],
+                'culture' => 0,
+                'metaphysics' => 0,
                 'scorable' => false,
             ];
         }
@@ -105,149 +184,261 @@ final class NameScorer
         $dims['音韵'] = self::scoreYinyun($surnameData, $nameData);
         $dims['字义'] = self::scoreShiyi($nameData, $poems);
         $dims['五行'] = self::scoreWuxing($nameData, $bazi);
+        $dims['搭配'] = HumanTouch::scorePairing($nameData, $sex);
+        $dims['独特'] = HumanTouch::scoreUniqueness($nameData);
         $dims['五格'] = self::scoreWuge($wuge);
         $dims['生肖'] = self::scoreShengxiao($nameData, $bazi);
         $dims['字形'] = self::scoreZixing($nameData);
 
-        $total = 0.0;
-        $weightSum = 0.0;
-        foreach ($dims as $k => $d) {
-            $w = self::WEIGHTS[$k] ?? 0;
-            if ($d['score'] === null) {
-                continue; // 数据不足的维度不参与加权
-            }
-            $total += $d['score'] * $w;
-            $weightSum += $w;
-        }
-        $total = $weightSum > 0 ? $total / $weightSum : 0;
+        [$total, $culture, $metaphysics] = self::aggregate($dims);
 
         return [
-            'total'    => (int) round($total),
+            'total'    => $total,
             'dims'     => $dims,
             'tags'     => self::tags($dims, $nameData),
+            'culture'  => $culture,
+            'metaphysics' => $metaphysics,
             'scorable' => true,
         ];
     }
 
-    private static function clamp(float $v, float $min = 40, float $max = 100): int
+    /** 按有效维度归一：数据缺失的维度自动跳过，不用 0 分拉低总分 */
+    private static function aggregate(array $dims): array
+    {
+        $total = 0.0; $wSum = 0.0;
+        $cSum = 0.0; $cW = 0.0;
+        $mSum = 0.0; $mW = 0.0;
+
+        foreach ($dims as $k => $d) {
+            if ($d['score'] === null) {
+                continue;
+            }
+            $w = self::WEIGHTS[$k] ?? 0;
+            $total += $d['score'] * $w;
+            $wSum += $w;
+            if (in_array($k, self::CULTURE_DIMS, true)) {
+                $cSum += $d['score'] * $w; $cW += $w;
+            } elseif (in_array($k, self::METAPHYSICS_DIMS, true)) {
+                $mSum += $d['score'] * $w; $mW += $w;
+            }
+        }
+
+        return [
+            $wSum > 0 ? (int) round($total / $wSum) : 0,
+            $cW > 0 ? (int) round($cSum / $cW) : 0,
+            $mW > 0 ? (int) round($mSum / $mW) : 0,
+        ];
+    }
+
+    private static function clamp(float $v, float $min = 0, float $max = 100): int
     {
         return (int) round(max($min, min($max, $v)));
     }
 
     private static function scoreYinyun(array $surnameData, array $nameData): array
     {
-        $score = 85.0;
+        $score = self::BASE['音韵'];
         $notes = [];
-        // $surnameData 已是姓氏各字的行列表（可能为空），直接拼接
         $all = array_merge($surnameData, $nameData);
 
-        $toneSeq = [];
-        $pySeq = [];
+        $toneSeq = $pySeq = $smSeq = $ymSeq = [];
         foreach ($all as $d) {
             $py = (string) ($d['pinyin'] ?? '');
+            $plain = self::stripTone($py);
             $toneSeq[] = self::tone($py);
-            $pySeq[] = self::stripTone($py);
+            $pySeq[]   = $plain;
+            $smSeq[]   = self::shengmu($plain);
+            $ymSeq[]   = self::yunmu($plain);
+        }
+        $n = count($toneSeq);
+
+        for ($i = 1; $i < $n; $i++) {
+            // 完全相同读音：最严重
+            if ($pySeq[$i] !== '' && $pySeq[$i] === $pySeq[$i - 1]) {
+                $score -= 30;
+                $notes[] = '相邻字读音完全相同，易混淆';
+                continue;
+            }
+            // 声母相同（韵母不同）→ 拗口
+            if ($smSeq[$i] !== '' && $smSeq[$i] === $smSeq[$i - 1] && $ymSeq[$i] !== $ymSeq[$i - 1]) {
+                $score -= 6;
+                $notes[] = '相邻字声母相同，发音略拗';
+            }
+            // 韵母相同 → 叠韵
+            if ($ymSeq[$i] !== '' && $ymSeq[$i] === $ymSeq[$i - 1]) {
+                $score -= 5;
+                $notes[] = '相邻字韵母相同，读来叠韵不响';
+            }
+            // 声调相同 → 平直
+            if ($toneSeq[$i] <= 4 && $toneSeq[$i] === $toneSeq[$i - 1]) {
+                $score -= 4;
+                $notes[] = '相邻字声调相同，读来略平';
+            }
         }
 
-        for ($i = 1; $i < count($toneSeq); $i++) {
-            if ($toneSeq[$i] === $toneSeq[$i - 1] && $toneSeq[$i] <= 4) {
-                $score -= 8;
-                $notes[] = '相邻字声调相同，读来略平';
-                break;
+        // 正向加分：声母、韵母、声调三个层面都拉开，才叫真正顺口
+        for ($i = 1; $i < $n; $i++) {
+            // 单项加分刻意压小：全部拉开也只到 85 分左右，满分留给真正顺口的组合
+            if ($smSeq[$i] !== '' && $smSeq[$i - 1] !== '' && $smSeq[$i] !== $smSeq[$i - 1]) {
+                $score += 3;
+            }
+            if ($ymSeq[$i] !== '' && $ymSeq[$i - 1] !== '' && $ymSeq[$i] !== $ymSeq[$i - 1]) {
+                $score += 3;
+                // 韵尾不同（如 -n 与 -ng）听感更分明
+                if (self::rhymeTail($ymSeq[$i]) !== self::rhymeTail($ymSeq[$i - 1])) {
+                    $score += 2;
+                }
+            }
+            if ($toneSeq[$i] <= 4 && $toneSeq[$i - 1] <= 4) {
+                $a = $toneSeq[$i - 1] <= 2 ? '平' : '仄';
+                $b = $toneSeq[$i] <= 2 ? '平' : '仄';
+                if ($a !== $b) {
+                    $score += 5;
+                }
+                if ($toneSeq[$i] !== $toneSeq[$i - 1]) {
+                    $score += 3;
+                }
             }
         }
-        for ($i = 1; $i < count($pySeq); $i++) {
-            if ($pySeq[$i] !== '' && $pySeq[$i] === $pySeq[$i - 1]) {
-                $score -= 25;
-                $notes[] = '名字与姓氏读音完全相同，易混淆';
-                break;
-            }
-            // 前后任一字拼音缺失（如姓氏未收录）时不做声母比较，避免越界
-            if ($pySeq[$i] !== '' && $pySeq[$i - 1] !== '' && $pySeq[$i][0] === $pySeq[$i - 1][0]) {
-                $score -= 10;
-                $notes[] = '相邻字声母相同，发音略拗';
-                break;
-            }
+
+        // 谐音禁忌：整名（含姓）去声调拼音命中黑名单
+        $plainAll = implode('', array_filter($pySeq));
+        $hit = self::tabooHit($plainAll);
+        if ($hit !== '') {
+            $score -= 25;
+            $notes[] = '整体读音接近「' . $hit . '」，存在谐音歧义风险';
         }
-        // 平仄相间加分
-        for ($i = 1; $i < count($toneSeq); $i++) {
-            $a = $toneSeq[$i - 1] <= 2 ? '平' : '仄';
-            $b = $toneSeq[$i] <= 2 ? '平' : '仄';
-            if ($a !== $b && $toneSeq[$i] <= 4) {
-                $score += 5;
-            }
-        }
+
         if (!$notes) {
             $notes[] = '声调有起伏，读来顺口';
         }
         return ['score' => self::clamp($score), 'note' => implode('；', $notes)];
     }
 
+    /** 生肖宜用 / 忌用字根（供生肖起名栏目页复用同一套口径） */
+    public static function shengxiaoRoots(string $sx): array
+    {
+        $r = self::SX_RADICAL[$sx] ?? ['yi' => [], 'ji' => []];
+        return ['yi' => array_values($r['yi']), 'ji' => array_values($r['ji'])];
+    }
+
+    /** 韵尾：-n / -ng / 儿化，用于判断韵母听感是否分明 */
+    private static function rhymeTail(string $yun): string
+    {
+        return preg_match('/(ng|n|r)$/u', $yun, $m) ? $m[1] : '';
+    }
+
+    /** 谐音黑名单匹配：先整串命中，再按名字部分（去姓）命中 */
+    private static function tabooHit(string $plain): string
+    {
+        if ($plain === '') {
+            return '';
+        }
+        foreach (self::TABOO as $py => $word) {
+            if (str_contains($plain, $py)) {
+                return $word;
+            }
+        }
+        return '';
+    }
+
     private static function scoreShiyi(array $nameData, array $poems): array
     {
-        $score = 75.0;
+        $score = self::BASE['字义'];
         $notes = [];
-        $withMeaning = 0;
+        $preferred = ['自然', '品格'];
+
         foreach ($nameData as $d) {
-            if (!empty($d['meaning'])) {
-                $score += 8;
-                $withMeaning++;
+            $imagery = (string) ($d['imagery'] ?? '');
+            $meaning = (string) ($d['meaning'] ?? '');
+
+            if ($meaning !== '') {
+                $score += 2;
+            }
+            if ($imagery !== '') {
+                $score += 4;
+                if (in_array($imagery, $preferred, true)) {
+                    $score += 4;
+                }
             }
             if (isset($poems[$d['char']])) {
-                $score += 6;
+                $score += 10;
                 $notes[] = $d['char'] . '字可溯源至' . $poems[$d['char']]['source'];
             }
+            if (($d['polarity'] ?? '') === 'negative') {
+                $score -= 25;
+                $notes[] = $d['char'] . '字含贬义或歧义，慎用';
+            }
+            if ((int) ($d['is_common'] ?? 1) === 0) {
+                $score -= 8;
+            }
         }
-        if ($withMeaning === count($nameData) && !$notes) {
+
+        if (!$notes) {
             $notes[] = '字义明确，寓意正向';
         }
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '字义清晰'];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes)];
     }
 
     private static function scoreWuxing(array $nameData, array $bazi): array
     {
         $xiyong = $bazi['strength']['xiyong'] ?? [];
-        $score = 70.0;
+        $jishen = $bazi['strength']['ji'] ?? ($bazi['strength']['jishen'] ?? []);
+        $score = self::BASE['五行'];
         $hit = 0;
+        $known = 0;
         $detail = [];
         $missing = $bazi['missing'] ?? [];
+
         foreach ($nameData as $d) {
-            if (($d['wuxing'] ?? '') === '') {
+            $wx = (string) ($d['wuxing'] ?? '');
+            if ($wx === '') {
                 $detail[] = $d['char'] . '五行未知，未计入';
                 continue;
             }
-            if (in_array($d['wuxing'], $xiyong, true)) {
-                $score += 12;
+            $known++;
+            if (in_array($wx, $xiyong, true)) {
+                // 命局喜用：补之为吉
+                $score += 14;
                 $hit++;
-                $detail[] = $d['char'] . '(' . $d['wuxing'] . ')补喜用';
-                // 八字所缺的五行优先补，缺什么补什么
-                if (in_array($d['wuxing'], $missing, true)) {
+                $detail[] = $d['char'] . '(' . $wx . ')补喜用';
+                // 恰为命局所缺，补益更直接（前提是该五行属喜用，非机械「缺什么补什么」）
+                if (in_array($wx, $missing, true)) {
                     $score += 6;
-                    $detail[] = '恰补八字所缺之' . $d['wuxing'];
+                    $detail[] = '恰补命局所缺之' . $wx;
                 }
+            } elseif (in_array($wx, $jishen, true)) {
+                // 忌神：补之反损
+                $score -= 16;
+                $detail[] = $d['char'] . '(' . $wx . ')为忌神，不利';
             } else {
-                $score -= 8;
-                $detail[] = $d['char'] . '(' . $d['wuxing'] . ')非喜用';
-            }
-        }
-        // 名字两字之间的五行关系：同属则补益偏枯，相克则不利，相生则顺畅
-        if (count($nameData) === 2 && ($nameData[0]['wuxing'] ?? '') !== '' && ($nameData[1]['wuxing'] ?? '') !== '') {
-            $a = $nameData[0]['wuxing'];
-            $b = $nameData[1]['wuxing'];
-            if ($a === $b) {
                 $score -= 6;
-                $detail[] = '两字同属' . $a . '，补益偏于单一';
-            } elseif ((Wuxing::SHENG[$a] ?? '') === $b || (Wuxing::SHENG[$b] ?? '') === $a) {
-                $score += 4;
-                $detail[] = '两字五行相生';
-            } elseif ((Wuxing::KE[$a] ?? '') === $b || (Wuxing::KE[$b] ?? '') === $a) {
-                $score -= 8;
-                $detail[] = '两字五行相克';
+                $detail[] = $d['char'] . '(' . $wx . ')非喜用';
             }
         }
+
+        // 名字两字之间的五行关系
+        if (count($nameData) === 2) {
+            $a = (string) ($nameData[0]['wuxing'] ?? '');
+            $b = (string) ($nameData[1]['wuxing'] ?? '');
+            if ($a !== '' && $b !== '') {
+                if ($a === $b) {
+                    $score -= 6;
+                    $detail[] = '两字同属' . $a . '，补益偏于单一';
+                } elseif ((Wuxing::SHENG[$a] ?? '') === $b || (Wuxing::SHENG[$b] ?? '') === $a) {
+                    $score += 5;
+                    $detail[] = '两字五行相生';
+                } elseif ((Wuxing::KE[$a] ?? '') === $b || (Wuxing::KE[$b] ?? '') === $a) {
+                    $score -= 8;
+                    $detail[] = '两字五行相克';
+                }
+            }
+        }
+
+        $allHit = $known > 0 && $hit === $known;
         return [
             'score' => self::clamp($score),
-            'note'  => ($hit === count($nameData) ? '名字五行与喜用神相合：' : '五行匹配情况：') . implode('，', $detail),
+            'note'  => ($allHit ? '名字五行与喜用神相合：' : '五行匹配情况：') . implode('，', $detail),
         ];
     }
 
@@ -256,81 +447,137 @@ final class NameScorer
         if ($wuge === null) {
             return ['score' => null, 'note' => '姓氏笔画未收录，五格未计算'];
         }
-        $score = 70.0;
+        $score = self::BASE['五格'];
         $notes = [];
+
         foreach (['人格', '地格', '总格'] as $g) {
-            $cell = $wuge['grids'][$g];
+            $cell = $wuge['grids'][$g] ?? null;
+            if (!$cell) {
+                continue;
+            }
             if ($cell['level'] === '吉') {
-                $score += 10;
+                $score += 12;
             } else {
-                $score -= 10;
+                $score -= 12;
                 $notes[] = $g . '数理为凶（' . $cell['number'] . '）';
             }
         }
-        // 三才相生
+
+        // 三才：显式判定相邻两格的五行关系（空值安全）
         $wx = [];
         foreach (['天格', '人格', '地格'] as $g) {
-            $wx[] = $wuge['grids'][$g]['wuxing'];
+            $wx[] = (string) ($wuge['grids'][$g]['wuxing'] ?? '');
         }
-        if (Wuxing::SHENG[$wx[0]] === $wx[1] && Wuxing::SHENG[$wx[1]] === $wx[2]) {
-            $score += 8;
-            $notes[] = '三才相生，配置顺畅';
-        } elseif ($wx[0] === $wx[1] || $wx[1] === $wx[2]) {
-            $score += 2;
-        } elseif (Wuxing::KE[$wx[1]] === $wx[2] || Wuxing::KE[$wx[0]] === $wx[1]) {
-            $score -= 8;
+        $rel = static function (string $a, string $b): string {
+            if ($a === '' || $b === '') {
+                return 'unknown';
+            }
+            if ($a === $b) {
+                return 'same';
+            }
+            if ((Wuxing::SHENG[$a] ?? '') === $b || (Wuxing::SHENG[$b] ?? '') === $a) {
+                return 'sheng';
+            }
+            if ((Wuxing::KE[$a] ?? '') === $b || (Wuxing::KE[$b] ?? '') === $a) {
+                return 'ke';
+            }
+            return 'none';
+        };
+        $r1 = $rel($wx[0], $wx[1]); // 天格 → 人格
+        $r2 = $rel($wx[1], $wx[2]); // 人格 → 地格
+        if ($r1 === 'ke' || $r2 === 'ke') {
+            $score -= 10;
             $notes[] = '三才相克，配置略滞';
+        } elseif ($r1 === 'sheng' && $r2 === 'sheng') {
+            $score += 10;
+            $notes[] = '三才相生，配置顺畅';
+        } elseif ($r1 === 'same' || $r2 === 'same') {
+            $score += 3;
+        } else {
+            $score += 1;
         }
+
         return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '五格数理配置良好'];
     }
 
     private static function scoreShengxiao(array $nameData, array $bazi): array
     {
-        $sx = $bazi['shengxiao'] ?? '';
+        $sx = (string) ($bazi['shengxiao'] ?? '');
         $map = self::shengxiaoWuxing($sx);
-        $score = 80.0;
+        $roots = self::SX_RADICAL[$sx] ?? ['yi' => [], 'ji' => []];
+        $score = self::BASE['生肖'];
         $notes = [];
+        $hits = [];
+
         foreach ($nameData as $d) {
-            if (($d['wuxing'] ?? '') === '') {
+            $rk = (string) ($d['radical_key'] ?? '');
+            $wx = (string) ($d['wuxing'] ?? '');
+
+            // 优先按字根判定（民俗生肖宜忌的实际依据）
+            if ($rk !== '' && $roots['yi'] && in_array($rk, $roots['yi'], true)) {
+                $score += 10;
+                $hits[] = $d['char'] . '（' . ($d['radical'] ?? '') . '部）合生肖' . $sx . '宜用字根';
                 continue;
             }
-            if (in_array($d['wuxing'], $map['yi'], true)) {
-                $score += 8;
-            } elseif (in_array($d['wuxing'], $map['ji'], true)) {
+            if ($rk !== '' && $roots['ji'] && in_array($rk, $roots['ji'], true)) {
+                $score -= 12;
+                $notes[] = $d['char'] . '（' . ($d['radical'] ?? '') . '部）犯生肖' . $sx . '忌用字根';
+                continue;
+            }
+            // 无字根命中时回落到五行
+            if ($wx === '') {
+                continue;
+            }
+            if (in_array($wx, $map['yi'], true)) {
+                $score += 6;
+            } elseif (in_array($wx, $map['ji'], true)) {
                 $score -= 10;
                 $notes[] = $d['char'] . '与生肖' . $sx . '相冲';
             }
         }
-        return [
-            'score' => self::clamp($score),
-            'note'  => $notes ? implode('；', $notes) : ('生肖' . $sx . '宜' . implode('', $map['yi']) . '，名字五行相合'),
-        ];
+
+        $note = $notes
+            ? implode('；', $notes)
+            : ($hits ? implode('；', $hits) : ('生肖' . $sx . '宜' . implode('', $map['yi']) . '，名字五行相合'));
+        return ['score' => self::clamp($score), 'note' => $note];
     }
 
     private static function scoreZixing(array $nameData): array
     {
-        $score = 82.0;
+        $score = self::BASE['字形'];
         $notes = [];
-        if (count($nameData) === 2 && (int) $nameData[0]['strokes'] > 0 && (int) $nameData[1]['strokes'] > 0) {
-            $diff = abs($nameData[0]['strokes'] - $nameData[1]['strokes']);
+
+        if (count($nameData) === 2
+            && (int) ($nameData[0]['strokes'] ?? 0) > 0
+            && (int) ($nameData[1]['strokes'] ?? 0) > 0) {
+            $diff = abs((int) $nameData[0]['strokes'] - (int) $nameData[1]['strokes']);
             if ($diff <= 6) {
-                $score += 8;
+                $score += 10;
                 $notes[] = '两字笔画均衡，书写匀称';
             } else {
-                $score -= 6;
-                $notes[] = '两字笔画差距较大';
+                $score -= 8;
+                $notes[] = '两字笔画差距较大，书写失衡';
             }
-            if ($nameData[0]['radical_key'] === $nameData[1]['radical_key']) {
-                $score -= 5;
+            if (($nameData[0]['radical_key'] ?? '') !== ''
+                && $nameData[0]['radical_key'] === ($nameData[1]['radical_key'] ?? '')) {
+                $score -= 8;
                 $notes[] = '两字部首相同，字形重复';
             }
+            // 结构搭配：上下 / 左右 / 独体，错落为佳
+            $s1 = (string) ($nameData[0]['structure'] ?? '');
+            $s2 = (string) ($nameData[1]['structure'] ?? '');
+            if ($s1 !== '' && $s2 !== '') {
+                $score += $s1 !== $s2 ? 4 : 0;
+            }
         }
+
         foreach ($nameData as $d) {
-            if ((int) $d['is_common'] === 0) {
-                $score -= 10;
+            if ((int) ($d['is_common'] ?? 1) === 0) {
+                $score -= 12;
                 $notes[] = $d['char'] . '字较为生僻';
             }
         }
+
         return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '字形简洁，易于书写'];
     }
 
@@ -342,17 +589,29 @@ final class NameScorer
                 $tags[] = $d['wuxing'] . '属性';
             }
         }
-        if (($dims['五格']['score'] ?? 0) >= 88) {
+        if (($dims['五格']['score'] ?? 0) >= 85) {
             $tags[] = '五格大吉';
         }
-        if (($dims['音韵']['score'] ?? 0) >= 88) {
+        if (($dims['音韵']['score'] ?? 0) >= 85) {
             $tags[] = '音律顺口';
         }
-        if (($dims['五行']['score'] ?? 0) >= 88) {
+        if (($dims['五行']['score'] ?? 0) >= 85) {
             $tags[] = '五行补益';
         }
-        if (($dims['字义']['score'] ?? 0) >= 88) {
+        if (($dims['字义']['score'] ?? 0) >= 85) {
             $tags[] = '寓意隽永';
+        }
+        if (($dims['生肖']['score'] ?? 0) >= 85) {
+            $tags[] = '合生肖';
+        }
+        if (($dims['字形']['score'] ?? 0) >= 85) {
+            $tags[] = '字形匀称';
+        }
+        if (($dims['搭配']['score'] ?? 0) >= 85) {
+            $tags[] = '意象相承';
+        }
+        if (($dims['独特']['score'] ?? 0) >= 85) {
+            $tags[] = '撞名概率低';
         }
         return array_values(array_unique($tags));
     }

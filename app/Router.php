@@ -36,6 +36,24 @@ final class Router
         }
         $method = strtoupper($method);
 
+        // HEAD 与 GET 同语义（仅不返回正文）：CDN 预检、监控探活、部分爬虫都用 HEAD。
+        // 不映射的话这些请求会一路落到末尾的 404，被误判成「页面不存在」。
+        if ($method === 'HEAD') {
+            $method = 'GET';
+        }
+
+        // 内容型栏目的尾斜杠归一：/zi/梓 与 /zi/梓/ 只保留后者，避免重复内容。
+        // 仅对 GET 生效，且不触碰 /api、/admin 与静态资源。
+        if ($method === 'GET') {
+            $raw = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+            if ($raw !== '/' && !str_ends_with($raw, '/') && is_canonical_section($raw)) {
+                $q = $_SERVER['QUERY_STRING'] ?? '';
+                // REQUEST_URI 是已编码的原始路径，先解码再交给 canonical_path 重新编码，
+                // 否则中文会被二次编码成 %25E6%25A2%2593
+                redirect(canonical_path(rawurldecode($raw)) . ($q !== '' ? '?' . $q : ''), 301);
+            }
+        }
+
         foreach ($this->routes as $route) {
             if (!preg_match($route['regex'], $path, $m)) {
                 continue;

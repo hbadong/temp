@@ -1,4 +1,4 @@
-<div class="breadcrumb"><a href="<?= e(url('/')) ?>">首页</a> / <a href="<?= e(url('search/')) ?>">字库</a> / <?= e($row['char']) ?></div>
+<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
 <div class="grid grid-2" style="align-items:start">
   <div class="card">
     <h1 style="font-size:34px;margin-bottom:6px"><?= e($row['char']) ?></h1>
@@ -40,5 +40,43 @@
         <?php endforeach; ?>
       </div>
     </div>
+    <?php if (!empty($sameRadical)): ?>
+    <div class="card">
+      <h3>同部首用字（<?= e($row['radical']) ?>部）</h3>
+      <p class="muted">部首相同的字字形同源，也常落在同一组生肖字根里，可整组替换。</p>
+      <div class="chips">
+        <?php foreach ($sameRadical as $p): ?>
+          <a class="char-chip" href="<?= e(url('zi/' . rawurlencode($p['char']) . '/')) ?>">
+            <b><?= e($p['char']) ?></b><span><?= e($p['pinyin']) ?></span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+      <p style="margin-top:10px"><a class="tag" href="<?= e(url('zidian/bushou/' . rawurlencode((string) $row['radical_key']) . '/')) ?>">查看<?= e($row['radical']) ?>部全部用字 →</a></p>
+    </div>
+    <?php endif; ?>
+    <?php if (!empty($sameStrokes)): ?>
+    <div class="card">
+      <h3>同康熙笔画用字（<?= (int) $row['kangxi_strokes'] ?> 画）</h3>
+      <p class="muted">五格数理由笔画推得，同笔画字互换不改变数理，是调音韵时的首选替换项。</p>
+      <div class="chips">
+        <?php foreach ($sameStrokes as $p): ?>
+          <a class="char-chip" href="<?= e(url('zi/' . rawurlencode($p['char']) . '/')) ?>">
+            <b><?= e($p['char']) ?></b><span><?= e($p['pinyin']) ?></span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+      <p style="margin-top:10px"><a class="tag" href="<?= e(url('zidian/bihua/' . (int) $row['kangxi_strokes'] . '/')) ?>">查看<?= (int) $row['kangxi_strokes'] ?>画全部用字 →</a></p>
+    </div>
+    <?php endif; ?>
+    <?php if (!empty($facetLinks)): ?>
+    <div class="card">
+      <h3>字库分面</h3>
+      <div class="chips">
+        <?php foreach ($facetLinks as $f): ?>
+          <a class="tag" href="<?= e(url($f['url'])) ?>"><?= e($f['label']) ?></a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <?php endif; ?>
   </div>
 </div>

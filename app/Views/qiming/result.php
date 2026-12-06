@@ -17,6 +17,10 @@ $card = function (array $n, bool $unlocked) {
 
       <div class="name-line">
         <span class="score"><?= (int) $n['score'] ?> 分</span>
+        <?php if (isset($n['metaphysics'], $n['culture'])): ?>
+          <span class="tag">命理 <?= (int) $n['metaphysics'] ?></span>
+          <span class="tag">文化 <?= (int) $n['culture'] ?></span>
+        <?php endif; ?>
         <?php foreach (($n['tags'] ?? []) as $t): ?><span class="tag"><?= e($t) ?></span><?php endforeach; ?>
       </div>
 
@@ -59,7 +63,7 @@ $card = function (array $n, bool $unlocked) {
     <?php
 };
 ?>
-<div class="breadcrumb"><a href="<?= e(url('/')) ?>">首页</a> / <a href="<?= e(url('qiming/baobao/')) ?>">起名</a> / 结果</div>
+<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
 
 <div class="card">
   <h1 style="margin-bottom:10px"><?= e($sceneMeta['title']) ?>结果</h1>
@@ -70,6 +74,11 @@ $card = function (array $n, bool $unlocked) {
     <?php if ($order['birth_place'] !== ''): ?><span class="meta-item"><?= e($order['birth_place']) ?></span><?php endif; ?>
     <span class="meta-item meta-no">订单号 <?= e($order['order_no']) ?></span>
   </div>
+  <p style="margin-top:10px">
+    <button class="btn-mini" type="button" id="copy-link">复制结果链接</button>
+    <span class="muted">建议收藏或复制保存；链接丢失后可在
+      <a href="<?= e(url('zhaohui/')) ?>">找回结果</a> 页面凭订单号或姓氏 + 出生日期重取。</span>
+  </p>
 
   <?php if ($bazi): ?>
     <h3>四柱排盘</h3>
@@ -110,6 +119,9 @@ $card = function (array $n, bool $unlocked) {
     <p class="form-hint">
       八字：<?= e($bazi['bazi']) ?>　生肖：<?= e($bazi['shengxiao']) ?>　时辰：<?= e($bazi['shichen']) ?>
       <?php if (!empty($bazi['lichun'])): ?>　当年立春：<?= e($bazi['lichun']) ?><?php endif; ?>
+      <?php if (!empty($bazi['solar']['note'])): ?>
+        <br><span class="muted"><?= e($bazi['solar']['note']) ?></span>
+      <?php endif; ?>
     </p>
 
     <h3 style="margin-top:20px">五行分布</h3>
@@ -136,6 +148,9 @@ $card = function (array $n, bool $unlocked) {
   <?php $r = $free['report']; ?>
   <div class="card">
     <h2>姓名评分：<span class="score-big"><?= empty($r['scorable']) ? '暂无法评分' : (int) $r['score'] . ' 分' ?></span></h2>
+    <?php if (!empty($r['scorable'])): ?>
+      <p class="muted">其中命理分（五行 · 五格 · 生肖）<b><?= (int) ($r['metaphysics'] ?? 0) ?></b> 分，文化分（音韵 · 字义 · 搭配 · 独特 · 字形）<b><?= (int) ($r['culture'] ?? 0) ?></b> 分。两类体系的可信度不同，故分开呈现。</p>
+    <?php endif; ?>
     <p class="muted"><?= e($r['summary']) ?></p>
     <?php if (!empty($r['missing'])): ?>
       <div class="alert alert-info">以下字未收录于字库，未参与评分：<?= e(implode('、', $r['missing'])) ?></div>
@@ -177,34 +192,72 @@ $card = function (array $n, bool $unlocked) {
   <?php if (!empty($free['samples'])): ?>
     <div class="card">
       <h2>免费方案（<?= count($free['samples']) ?> 组）</h2>
-      <p class="muted">以下方案按六维总分排序，可查看完整打分构成。</p>
+      <p class="muted">以下方案按八维总分排序，可查看完整打分构成。</p>
       <div class="grid grid-2">
         <?php foreach ($free['samples'] as $n): $card($n, true); endforeach; ?>
       </div>
+      <?php if (!empty($free['input'])): ?>
+        <p style="text-align:center;margin:16px 0 0">
+          <button class="btn btn-outline" id="regen" type="button">换一批看看</button>
+        </p>
+        <p class="muted" style="text-align:center;margin-top:8px">用同样的条件重新筛选一批候选方案。</p>
+      <?php endif; ?>
     </div>
   <?php endif; ?>
 <?php endif; ?>
 
 <?php if (!$unlocked): ?>
   <div class="paywall">
-    <h3>解锁全部 <?= (int) ($paid['total'] ?? 0) ?> 组方案</h3>
-    <p class="muted">包含每组名字的六维得分明细、五格数理与用字依据，以及备选字组合建议。</p>
+    <?php $paidKind = $paid['kind'] ?? 'naming'; ?>
+    <h3><?= $paidKind === 'test'
+        ? '解锁完整评分依据'
+        : '解锁全部 ' . (int) ($paid['total'] ?? 0) . ' 组方案' ?></h3>
+    <p class="muted"><?= $paidKind === 'test'
+        ? '包含这个名字的八维得分明细、五格数理与用字依据，以及针对该名字的调整建议。'
+        : '包含每组名字的八维得分明细、五格数理与用字依据，以及备选字组合建议。' ?></p>
     <div class="price">¥<?= e(number_format((float) $order['amount'], 2)) ?> <small>一次性</small></div>
 
+    <?php
+    // 锁定态预览必须按场景取内容：姓名测试评的是用户自己填的名字，
+    // 铺 4 张写死的「示例名」卡片会让人以为评的不是自己的名字。
+    $lockCards = [];
+    if (($paid['kind'] ?? 'naming') === 'test' && !empty($free['report']['chars'])) {
+        $r0 = $free['report'];
+        $lockCards[] = [
+            'name'    => $r0['full_name'],
+            'pinyin'  => implode(' ', array_column($r0['chars'], 'pinyin')),
+            'wuxing'  => array_column($r0['chars'], 'wuxing'),
+            'strokes' => implode('+', array_column($r0['chars'], 'strokes'))
+                . '=' . array_sum(array_column($r0['chars'], 'strokes')),
+            'sum'     => '解锁后显示这个字的八维评分依据与五格数理。',
+        ];
+    } else {
+        $preview = array_slice((array) ($free['samples'] ?? []), 0, 4);
+        foreach ($preview as $s) {
+            $lockCards[] = [
+                'name'    => $s['name'],
+                'pinyin'  => $s['pinyin'],
+                'wuxing'  => preg_split('//u', (string) $s['wuxing'], -1, PREG_SPLIT_NO_EMPTY) ?: [],
+                'strokes' => '',
+                'sum'     => '解锁后显示完整寓意与打分依据。',
+            ];
+        }
+    }
+    ?>
     <div class="grid grid-2" style="margin:18px 0 4px">
-      <?php for ($i = 0; $i < 4; $i++): ?>
+      <?php foreach ($lockCards as $c): ?>
         <div class="name-card locked">
           <div class="name-hero">
-            <span class="name-big">示例名</span>
+            <span class="name-big"><?= e($c['name']) ?></span>
             <div class="attr-grid">
-              <div class="attr"><b>拼音</b><span>shì lì</span></div>
-              <div class="attr"><b>五行</b><span><i class="wx-tag wx-木">木</i><i class="wx-tag wx-水">水</i></span></div>
-              <div class="attr"><b>康熙笔画</b><span>8+5=13</span></div>
+              <div class="attr"><b>拼音</b><span><?= e($c['pinyin']) ?></span></div>
+              <div class="attr"><b>五行</b><span><?php foreach ($c['wuxing'] as $w): ?><i class="wx-tag wx-<?= e($w) ?>"><?= e($w) ?></i><?php endforeach; ?></span></div>
+              <?php if ($c['strokes'] !== ''): ?><div class="attr"><b>康熙笔画</b><span><?= e($c['strokes']) ?></span></div><?php endif; ?>
             </div>
           </div>
-          <p class="sum">解锁后显示完整寓意与打分依据。</p>
+          <p class="sum"><?= e($c['sum']) ?></p>
         </div>
-      <?php endfor; ?>
+      <?php endforeach; ?>
     </div>
 
     <div id="pay-box" data-order="<?= e($order['order_no']) ?>"
@@ -234,6 +287,7 @@ $card = function (array $n, bool $unlocked) {
                 data-rest="<?= max(0, count($paid['names']) - 24) ?>">
           显示更多方案（还有 <?= max(0, count($paid['names']) - 24) ?> 组）
         </button>
+        <a class="btn btn-outline" href="<?= e(url('jieguo/' . $order['order_no'] . '/export')) ?>">导出方案（TXT）</a>
       </p>
     <?php endif; ?>
   </div>
@@ -245,3 +299,48 @@ $card = function (array $n, bool $unlocked) {
     康熙笔画取自站内字库，未收录之字会在结果中标注而不会以估算值代替。
   </p>
 </div>
+
+<script>
+(function () {
+  var copyBtn = document.getElementById('copy-link');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var link = window.location.href;
+      var done = function () { copyBtn.textContent = '已复制'; setTimeout(function () { copyBtn.textContent = '复制结果链接'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = link; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  }
+
+  var btn = document.getElementById('regen');
+  if (!btn) { return; }
+  var input = <?= json_encode($free['input'] ?? null, JSON_UNESCAPED_UNICODE) ?>;
+  var csrf = <?= json_encode(csrf_token()) ?>;
+  if (!input) { return; }
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    btn.textContent = '正在重新生成…';
+    var body = new URLSearchParams();
+    body.append('_csrf', csrf);
+    Object.keys(input).forEach(function (k) { body.append(k, input[k]); });
+    fetch(<?= json_encode(url('api/qiming')) ?>, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      body: body.toString()
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (res.code === 200 && res.redirect) { window.location.href = res.redirect; return; }
+      btn.disabled = false; btn.textContent = '换一批看看';
+      alert(res.msg || '生成失败，请稍后重试');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '换一批看看';
+      alert('网络异常，请稍后重试');
+    });
+  });
+})();
+</script>

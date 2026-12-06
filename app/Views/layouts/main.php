@@ -15,6 +15,10 @@ $navItems = [
     ['qiming/bazi/',   '八字起名', 'bazi'],
     ['qiming/zhouyi/', '周易起名', 'zhouyi'],
     ['ceshi/xingming/', '姓名测试', 'ceshi'],
+    ['mingzi/',        '名字大全', 'mingzi'],
+    ['zidian/',        '汉字大全', 'zidian'],
+    ['shici/',         '诗词起名', 'shici'],
+    ['chongming/',     '重名查询', 'chongming'],
     ['zhishi/',        '起名知识', 'zhishi'],
 ];
 ?>
@@ -27,26 +31,72 @@ $navItems = [
 <meta name="format-detection" content="telephone=no">
 <title><?= e($title ?? app('name')) ?></title>
 <meta name="description" content="<?= e($desc ?? app('name') . '：' . app('slogan')) ?>">
-<meta name="keywords" content="起名,宝宝起名,八字起名,姓名测试,五行取名,五格数理">
+<meta name="keywords" content="<?= e($keywords ?? '起名,宝宝起名,八字起名,姓名测试,五行取名,五格数理,名字打分') ?>">
 <?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>"><?php endif; ?>
-<link rel="canonical" href="<?= e(url(ltrim($path, '/'))) ?>">
+<?php
+// 分页页必须自指规范链接。canonical_path() 会丢掉查询串，
+// 若不加处理，第 2 页起都会声明「第 1 页才是规范页」，深页因此不会被单独收录。
+$__page = page_no();
+if ($__page > 1) {
+    $__q = $_GET;
+    $__q['p'] = $__page;
+    unset($__q['page']);
+    ksort($__q);
+    $canonical = site_url(ltrim(canonical_path($path), '/')) . '?' . http_build_query($__q);
+} else {
+    $canonical = site_url(ltrim(canonical_path($path), '/'));
+}
+?>
+<link rel="canonical" href="<?= e($canonical) ?>">
+<?php // 分页关系标注：视图按需设置 $pageRel = ['prev' => 相对路径, 'next' => 相对路径]
+if (!empty($pageRel['prev'])): ?><link rel="prev" href="<?= e(site_url(ltrim($pageRel['prev'], '/'))) ?>">
+<?php endif; ?>
+<?php if (!empty($pageRel['next'])): ?><link rel="next" href="<?= e(site_url(ltrim($pageRel['next'], '/'))) ?>">
+<?php endif; ?>
+<meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
+<meta property="og:site_name" content="<?= e(app('name')) ?>">
+<meta property="og:title" content="<?= e($title ?? app('name')) ?>">
+<meta property="og:description" content="<?= e($desc ?? app('name') . '：' . app('slogan')) ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
+<?php
+// 结构化数据：默认输出 WebSite + Organization，各页可通过 $jsonld 追加
+$ld = [
+    [
+        '@context' => 'https://schema.org',
+        '@type'    => 'WebSite',
+        'name'     => app('name'),
+        'url'      => site_url(),
+        'potentialAction' => [
+            '@type'       => 'SearchAction',
+            'target'      => site_url('search/') . '?k={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ],
+    [
+        '@context' => 'https://schema.org',
+        '@type'    => 'Organization',
+        'name'     => app('name'),
+        'url'      => site_url(),
+    ],
+];
+foreach (($jsonld ?? []) as $extra) {
+    $ld[] = $extra;
+}
+if (!empty($breadcrumb)) {
+    $items = [];
+    $i = 1;
+    foreach ($breadcrumb as $label => $href) {
+        $items[] = ['@type' => 'ListItem', 'position' => $i++, 'name' => $label]
+            + ($href ? ['item' => site_url(ltrim($href, '/'))] : []);
+    }
+    $ld[] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
+}
+?>
+<script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body>
-<div class="notice-bar">
-  <div class="wrap notice-inner">
-    <span class="notice-tag">说明</span>
-    <p class="notice-text">结果由本站本地字库与规则算法计算，<b>不调用任何外部服务</b>，同一输入可复现。</p>
-    <div class="notice-hot">
-      <span class="nh-label">热门字</span>
-      <a href="<?= e(url('zi/%E6%A2%93/')) ?>">梓</a>
-      <a href="<?= e(url('zi/%E6%B2%90/')) ?>">沐</a>
-      <a href="<?= e(url('zi/%E6%B6%B5/')) ?>">涵</a>
-      <a href="<?= e(url('zi/%E6%A1%90/')) ?>">桐</a>
-      <a href="<?= e(url('zi/%E6%98%8A/')) ?>">昊</a>
-    </div>
-  </div>
-</div>
 <header class="site-header">
   <div class="wrap header-inner">
     <button class="nav-toggle" type="button" id="nav-toggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="site-nav">
@@ -91,12 +141,32 @@ $navItems = [
     <div class="footer-col">
       <h4>起名工具</h4>
       <a href="<?= e(url('search/')) ?>">字库检索</a>
+      <a href="<?= e(url('mingzi/')) ?>">名字大全</a>
+      <a href="<?= e(url('chongming/')) ?>">重名查询</a>
       <a href="<?= e(url('zhishi/')) ?>">起名知识</a>
       <a href="<?= e(url('sitemap.xml')) ?>">网站地图</a>
     </div>
     <div class="footer-col">
+      <h4>分类索引</h4>
+      <a href="<?= e(url('zidian/')) ?>">汉字大全</a>
+      <a href="<?= e(url('zidian/juhe/')) ?>">用字索引</a>
+      <a href="<?= e(url('tag/')) ?>">标签聚合</a>
+      <a href="<?= e(url('xiaoming/')) ?>">小名乳名</a>
+      <a href="<?= e(url('wangming/')) ?>">网名</a>
+      <a href="<?= e(url('yingwenming/')) ?>">英文名</a>
+      <a href="<?= e(url('gongsi/')) ?>">公司起名</a>
+      <a href="<?= e(url('dianpu/')) ?>">店铺起名</a>
+      <a href="<?= e(url('shangbiao/')) ?>">商标起名</a>
+      <a href="<?= e(url('xingshi/')) ?>">姓氏大全</a>
+      <a href="<?= e(url('shici/')) ?>">诗词起名</a>
+      <a href="<?= e(url('shengxiao/')) ?>">生肖起名</a>
+      <a href="<?= e(url('wuxing/')) ?>">五行起名</a>
+      <a href="<?= e(url('paihang/')) ?>">名字排行榜</a>
+    </div>
+    <div class="footer-col">
       <h4>关于本站</h4>
       <p class="muted">起名结果由本地字库与规则算法计算生成，属民俗文化参考，不构成命理结论或人生预测。所有结果可复现，不调用任何外部服务。</p>
+      <a href="<?= e(url('about/')) ?>">方法与数据 →</a>
     </div>
   </div>
   <div class="wrap copyright">

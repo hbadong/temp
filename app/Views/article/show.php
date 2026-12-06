@@ -1,8 +1,8 @@
-<div class="breadcrumb"><a href="<?= e(url('/')) ?>">首页</a> / <a href="<?= e(url('zhishi/')) ?>">起名知识</a> / <?= e($row['title']) ?></div>
+<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
 <div class="card">
   <h1><?= e($row['title']) ?></h1>
   <p class="muted"><?= e((string) $row['created_at']) ?> · 阅读 <?= (int) $row['views'] ?></p>
-  <div class="prose"><?= nl2br(e((string) $row['content'])) ?></div>
+  <div class="prose"><?= prose((string) $row['content']) ?></div>
 </div>
 <?php if ($related): ?>
 <div class="card">

@@ -10,7 +10,9 @@ final class ArticleController
             'SELECT id, slug, title, summary, created_at FROM qm_article WHERE status = 1
              ORDER BY id DESC LIMIT ' . $per . ' OFFSET ' . (($page - 1) * $per)
         );
+        page_guard($total, $per);
         view('article/index', [
+            'breadcrumb' => ['首页' => '/', '起名知识' => ''],
             'title'    => '起名知识 · ' . app('name'),
             'articles' => $rows,
             'page'     => $page,
@@ -26,7 +28,7 @@ final class ArticleController
             view('errors/404', ['title' => '文章不存在']);
             return;
         }
-        Db::run('UPDATE qm_article SET views = views + 1 WHERE id = ?', [$row['id']]);
+        view_bump('qm_article', (int) $row['id']);
         $related = Db::all(
             'SELECT slug, title FROM qm_article WHERE status = 1 AND id <> ? ORDER BY id DESC LIMIT 6',
             [$row['id']]
