@@ -143,7 +143,7 @@ final class NameGenerator
                 continue;
             }
             // 避开网红字（梓/涵/萱/诺 一类高频撞名用字）
-            if ($avoidTrendy && (int) ($d['is_trendy'] ?? 0) === 1) {
+            if ($avoidTrendy && ($d['era'] ?? '') === 'modern') {
                 continue;
             }
             if ($sex === 'm' && $d['gender'] === 'f') {
@@ -249,7 +249,7 @@ final class NameGenerator
                     'radical'   => $d['radical'] ?? '',
                     'imagery'   => $d['imagery'] ?? '',
                     'structure' => $d['structure'] ?? '',
-                    'is_trendy' => (int) ($d['is_trendy'] ?? 0),
+                    'era'       => $d['era'] ?? 'classic',
                 ], $chars),
                 'score'   => $score['total'],
                 'culture' => $score['culture'],
@@ -266,8 +266,9 @@ final class NameGenerator
             if ($b['score'] !== $a['score']) {
                 return $b['score'] <=> $a['score'];
             }
-            $ta = array_sum(array_column($a['chars'], 'is_trendy'));
-            $tb = array_sum(array_column($b['chars'], 'is_trendy'));
+            $cnt = static fn(array $n): int => count(array_filter($n['chars'], static fn($c) => ($c['era'] ?? '') === 'modern'));
+            $ta = $cnt($a);
+            $tb = $cnt($b);
             return $ta <=> $tb;
         });
 

@@ -231,7 +231,17 @@ final class NameController
         $slice = array_slice($all, ($page - 1) * TaxonomyController::PER_PAGE, TaxonomyController::PER_PAGE);
         $base = '/xingshi/' . rawurlencode($surname) . '/' . rawurlencode($facet) . '/';
         $h1 = $label;
-        $lead = $surname . '姓（' . ($row['pinyin'] ?? '') . '）' . $facet . '名字参考。' . $leadExtra;
+        // 2414 个 facet 页原来共用一句模板 lead。补上该分面的筛选口径：
+        // 一来页面之间有了实质差异，二来把「怎么筛的」说清楚，与全站口径公开的做法一致。
+        $facetNote = '';
+        if ($facet === '男宝' || $facet === '女宝') {
+            $facetNote = '「' . $facet . '」按字库中每个字的性别倾向筛选：偏男名、偏女名与中性字分开统计，中性字两栏都收。';
+        } elseif (preg_match('/^属([\x{4e00}-\x{9fa5}])$/u', $facet, $__m)) {
+            $facetNote = '「' . $facet . '」按生肖宜用字根筛选，字根表采用通行的一套，不同流派可能略有出入。';
+        } elseif (preg_match('/^([金木水火土])行$/u', $facet, $__m)) {
+            $facetNote = '「' . $facet . '」按字库的五行属性筛选，五行按字形部首判定法赋值，全站统一口径。';
+        }
+        $lead = $surname . '姓（' . ($row['pinyin'] ?? '') . '）' . $facet . '名字参考。' . $leadExtra . $facetNote;
 
         $faq = [
             ['q' => $surname . '姓' . $facet . '名字有多少个？', 'a' => '站内共 ' . $total . ' 个符合条件的名字，按综合评分排序，'

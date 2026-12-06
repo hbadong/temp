@@ -58,6 +58,7 @@ final class SitemapController
         }
         // 方法与数据说明页：站内唯一讲清算法口径与边界的页面
         $urls[] = ['loc' => $base . '/about/', 'priority' => '0.5', 'changefreq' => 'monthly'];
+        $urls[] = ['loc' => $base . '/about/compare/', 'priority' => '0.5', 'changefreq' => 'monthly'];
         // SEO 矩阵栏目页：栏目入口 + 各分面，构成可收录的内链骨架
         foreach (['zidian/', 'zidian/juhe/', 'tag/', 'xingshi/', 'shici/', 'shengxiao/', 'wuxing/', 'paihang/',
                   'xiaoming/', 'wangming/', 'youximing/', 'chongwuming/', 'yingwenming/', 'gongsi/', 'dianpu/', 'pinpai/'] as $p) {
@@ -152,6 +153,10 @@ final class SitemapController
         foreach (Db::all('SELECT id, created_at FROM qm_name ORDER BY id LIMIT 40000') as $r) {
             $urls[] = ['loc' => $base . '/mingzi/' . $r['id'] . '/', 'priority' => '0.7',
                        'lastmod' => self::day($r['created_at'])];
+        }
+        // 知识分类页：四个分类各一个入口，蜘蛛按主题聚合抓取，长尾覆盖比只收列表页更宽
+        foreach (ArticleController::CATEGORIES as $key => $meta) {
+            $urls[] = ['loc' => $base . '/zhishi/c/' . $key . '/', 'priority' => '0.6', 'changefreq' => 'weekly'];
         }
         foreach (Db::all('SELECT slug, created_at FROM qm_article WHERE status = 1') as $r) {
             $urls[] = ['loc' => $base . '/zhishi/' . rawurlencode($r['slug']) . '/', 'priority' => '0.6',

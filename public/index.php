@@ -29,10 +29,12 @@ $robots = new RobotsController();
 $taxonomy = new TaxonomyController();
 $about = new AboutController();
 $zhaohui = new ZhaohuiController();
+$install = new InstallController();
 
 // 首页
 $router->get('/', fn() => $home->index());
 $router->get('/about/', fn() => $about->index());
+$router->get('/about/compare/', fn() => $about->compare());
 
 // 起名入口
 $router->get('/qiming/baobao/', fn() => $qiming->form('bbqm'));
@@ -63,6 +65,7 @@ $router->post('/api/chongming', fn() => $chongming->query());
 $router->get('/mingzi/{id}/', fn($p) => $name->show($p));
 $router->get('/zi/{char}/', fn($p) => $char->show($p));
 $router->get('/zhishi/', fn() => $article->index());
+$router->get('/zhishi/c/{key}/', fn($p) => $article->category($p));
 $router->get('/zhishi/{slug}/', fn($p) => $article->show($p));
 $router->get('/search/', fn() => $search->index());
 
@@ -105,6 +108,14 @@ $router->get('/nianfen/{year}/{sex}/', fn($p) => $taxonomy->nianfen($p));
 $router->get('/xingshi/{surname}/{facet}/', fn($p) => $name->surnameFacet($p));
 $router->get('/paihang/', fn() => $taxonomy->paihang());
 
+// 安装向导（未安装时使用；已安装则由 install.lock 拦住）
+$router->get('/install/', fn() => $install->index());
+$router->get('/install/database', fn() => $install->databaseForm());
+$router->post('/install/database', fn() => $install->databaseSave());
+$router->get('/install/admin', fn() => $install->adminForm());
+$router->post('/install/admin', fn() => $install->adminSave());
+$router->get('/install/done', fn() => $install->done());
+
 // 后台
 $router->get('/admin/login', fn() => $admin->loginForm());
 $router->post('/admin/login', fn() => $admin->login());
@@ -124,6 +135,12 @@ $router->post('/admin/article/delete', fn() => $admin->articleDelete());
 $router->get('/admin/keywords/', fn() => $admin->keywords());
 $router->get('/admin/keywords/export', fn() => $admin->keywordsExport());
 $router->post('/admin/orders/cleanup', fn() => $admin->orderCleanup());
+$router->get('/admin/profile/', fn() => $admin->profileForm());
+$router->post('/admin/profile/save', fn() => $admin->profileSave());
+$router->get('/admin/system/', fn() => $admin->system());
+$router->post('/admin/system/check', fn() => $admin->checkUpdate());
+$router->post('/admin/system/upgrade', fn() => $admin->upgrade());
+$router->post('/admin/system/baidu-push', fn() => $admin->baiduPush());
 
 // 兼容直接访问 index.php
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';

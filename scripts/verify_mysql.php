@@ -33,7 +33,7 @@ function wa(string $m): void   { global $warn; $warn++; echo "  WARN  {$m}\n"; }
 $expect = [
     'qm_char' => [
         ['id','char','pinyin','strokes','kangxi_strokes','wuxing','radical','radical_key','gender',
-         'is_common','meaning','wuxing_method','freq','imagery','polarity','is_trendy','structure',
+         'is_common','meaning','wuxing_method','freq','imagery','polarity','structure',
          'semantic','tone','era','status','created_at'],
         [['char'], ['wuxing','gender'], ['is_common','status']],
     ],

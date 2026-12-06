@@ -10,6 +10,25 @@
       <tr><th>性别倾向</th><td><?= ['m' => '偏男名', 'f' => '偏女名', 'u' => '中性'][$row['gender']] ?? '中性' ?></td></tr>
     </table>
     <p class="form-hint">五行按字形部首判定法赋值（<?= e($row['radical']) ?>部），全站统一口径。</p>
+    <?php
+    // 这些字段一直在字库里，但页面上从未展示。用字档案比一句「寓意好」更能帮人选字，
+    // 也让 813 个字页各自有区别于其他页的实质内容。
+    $eraMap   = ['classic' => '古典常用', 'modern' => '近年流行', 'dated' => '偏上一代'];
+    $toneMap  = ['中' => '中性平稳', '柔' => '偏柔', '刚' => '偏刚'];
+    $freqText = (int) $row['freq'] >= 800 ? '高频（取名常用）' : ((int) $row['freq'] >= 500 ? '中频' : '低频（较少见）');
+    ?>
+    <h3 style="margin-top:16px">用字档案</h3>
+    <table class="data">
+      <tr><th>字形结构</th><td><?= e((string) $row['structure']) ?>结构</td></tr>
+      <tr><th>音感</th><td><?= e($toneMap[(string) $row['tone']] ?? '中性平稳') ?></td></tr>
+      <tr><th>意象类型</th><td><?= e((string) $row['imagery']) ?></td></tr>
+      <tr><th>语义域</th><td><?= e((string) $row['semantic']) ?></td></tr>
+      <tr><th>年代感</th><td><?= e($eraMap[(string) $row['era']] ?? '古典常用') ?></td></tr>
+      <tr><th>常用度</th><td><?= e($freqText) ?></td></tr>
+    </table>
+    <?php if (($row['era'] ?? '') === 'modern'): ?>
+      <p class="form-hint" style="color:var(--red)">这个字近年被大量使用，撞名概率偏高。想避开高频用字，可在起名时勾选「避开网红高频字」。</p>
+    <?php endif; ?>
     <h3 style="margin-top:16px">字义</h3>
     <p><?= e($row['meaning']) ?></p>
     <?php if ($poem): ?>

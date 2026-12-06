@@ -18,7 +18,8 @@ $price = (float) app('price');
     <ul class="hero-points">
       <li>八维打分，逐项可查</li>
       <li>诗词出处溯源</li>
-      <li>免注册看 4 组方案</li>
+      <li>免注册、不收手机号</li>
+      <li>算法口径与数据来源全部公开</li>
     </ul>
   </div>
 

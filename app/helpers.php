@@ -143,7 +143,10 @@ function canonical_sections(): array
 {
     return ['zi', 'zidian', 'tag', 'mingzi', 'xingshi', 'shici', 'shengxiao', 'wuxing', 'paihang',
         'xiaoming', 'wangming', 'youximing', 'chongwuming', 'yingwenming', 'gongsi', 'dianpu', 'pinpai',
-        'zhishi', 'chongming', 'shangbiao', 'search', 'nianfen', 'about'];
+        'zhishi', 'chongming', 'shangbiao', 'search', 'nianfen', 'about',
+        // 起名与姓名测试栏目也必须归一：否则 /qiming/baobao 与 /qiming/baobao/ 同时可访问，
+        // 蜘蛛会把抓取预算花在同一内容的两个地址上
+        'qiming', 'ceshi'];
 }
 
 /** 该路径是否属于内容型栏目（需要统一带尾斜杠） */
@@ -446,4 +449,69 @@ function prose(?string $text): string
     }
     $flush();
     return implode("\n", $out);
+}
+
+/**
+ * 后台分页器：上一页 / 页码（超长自动省略）/ 下一页 / 当前页信息。
+ * $qs 为当前查询串（不含 p），翻页时会被保留。
+ */
+function pager_html(int $page, int $pages, string $base, array $qs = [], int $window = 2): string
+{
+    if ($pages <= 1) {
+        return '';
+    }
+    $page = max(1, min($page, $pages));
+    $link = function (int $p) use ($base, $qs): string {
+        $q = array_filter(array_merge($qs, ['p' => $p]), fn($v) => $v !== '' && $v !== null);
+        return url($base . ($q ? '?' . http_build_query($q) : ''));
+    };
+
+    $out = ['<div class="pager">'];
+    $out[] = $page > 1
+        ? '<a href="' . e($link($page - 1)) . '" rel="prev">上一页</a>'
+        : '<span class="dis">上一页</span>';
+
+    $dots = false;
+    for ($i = 1; $i <= $pages; $i++) {
+        $near = $i === 1 || $i === $pages || abs($i - $page) <= $window;
+        if ($near) {
+            $out[] = $i === $page
+                ? '<span class="cur">' . $i . '</span>'
+                : '<a href="' . e($link($i)) . '">' . $i . '</a>';
+            $dots = false;
+        } elseif (!$dots) {
+            $out[] = '<span class="dis">…</span>';
+            $dots = true;
+        }
+    }
+
+    $out[] = $page < $pages
+        ? '<a href="' . e($link($page + 1)) . '" rel="next">下一页</a>'
+        : '<span class="dis">下一页</span>';
+    $out[] = '<span class="muted">第 ' . $page . ' / ' . $pages . ' 页</span>';
+    $out[] = '</div>';
+
+    return implode('', $out);
+}
+
+/**
+ * 是否输出百度「自动推送」脚本。
+ *
+ * 自动推送靠 Referer 识别站点，不需要 token 参与，但只在站点已接入百度、
+ * 且是公网地址时才有意义：本地与临时隧道域名不输出，避免无意义请求。
+ */
+function baidu_auto_push(): bool
+{
+    if (trim((string) (getenv('QM_BAIDU_TOKEN') ?: '')) === '') {
+        return false;
+    }
+    $base = rtrim((string) app('base_url'), '/');
+    if ($base === '') {
+        return false;
+    }
+    $host = (string) parse_url($base, PHP_URL_HOST);
+    if ($host === '' || in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+        return false;
+    }
+    return !str_contains($host, 'trycloudflare.com');
 }

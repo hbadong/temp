@@ -284,7 +284,7 @@ final class TaxonomyController
             $lead = '使用年代属「' . self::ERA[$value] . '」的起名用字。用字有明显的年代感，'
                 . '上一代高频用字放在今天会显旧，当代流行字则要留意撞名率。';
         } elseif ($facet === 'wanghong') {
-            $where = 'is_trendy = 1';
+            $where = "era = 'modern'";
             $h1 = '网红字大全';
             $lead = '近年高频出现的起名用字。这类字读音好听、字义也好，'
                 . '问题在于使用密度过高，同班同届重名概率明显上升。';
@@ -604,11 +604,14 @@ final class TaxonomyController
         $sx = (string) ($p['sx'] ?? '');
         if ($sx === '') {
             view('taxonomy/hub', [
-                'title'    => '生肖起名_十二生肖宜用字与忌用字查询 · ' . app('name'),
-                'desc'     => '按十二生肖给出宜用字根与忌用字根，并列出对应部首下的起名常用字，可直达该字解析与高分名字。',
-                'keywords' => '生肖起名,十二生肖取名,属相宜用字,生肖忌用字',
-                'h1'       => '生肖起名',
-                'lead'     => '生肖用字是民间流传最广的一支起名依据，核心是字根喜忌。'
+                // 栏目名先给通用话题（十二生肖、属相年份对照），再挂起名需求：
+                // 只写「生肖起名」等于放弃了「十二生肖是什么」「我属什么」这部分通用搜索。
+                'title'    => '十二生肖_属相年份对照与起名宜用字忌用字 · ' . app('name'),
+                'desc'     => '十二生肖与出生年份对照，每个属相的起名宜用字根、忌用字根，并列出对应部首下的起名常用字，可直达该字解析与高分名字。',
+                'keywords' => '十二生肖,属相年份对照,生肖起名,十二生肖取名,属相宜用字,生肖忌用字',
+                'h1'       => '十二生肖与起名用字',
+                'lead'     => '十二生肖对应十二地支，也对应固定的出生年份。这里既给出属相与年份的对照，'
+                    . '也给出每个属相的起名字根喜忌。生肖用字是民间流传最广的一支起名依据，核心是字根喜忌；'
                     . '它只占整套评分的一小部分，建议作为参考而非唯一标准。',
                 'breadcrumb' => ['首页' => '/', '生肖起名' => '/shengxiao/'],
                 'groups'   => [[
@@ -630,6 +633,67 @@ final class TaxonomyController
         $yiChars = $this->charsByRadicals($roots['yi']);
         $jiChars = $this->charsByRadicals($roots['ji']);
 
+        // 生肖页原来只有一句字根罗列。补上三块可核验的内容：
+        // 地支与五行（固定规则）、宜用字的规模与五行分布（按字库实时统计）、相合属相（传统说法）。
+        // 这些都是稳定常识或真实统计，不编造流派解释。
+        $zhiWx = [
+            '鼠' => ['子', '水'], '牛' => ['丑', '土'], '虎' => ['寅', '木'], '兔' => ['卯', '木'],
+            '龙' => ['辰', '土'], '蛇' => ['巳', '火'], '马' => ['午', '火'], '羊' => ['未', '土'],
+            '猴' => ['申', '金'], '鸡' => ['酉', '金'], '狗' => ['戌', '土'], '猪' => ['亥', '水'],
+        ];
+        $hePairs = [
+            '鼠' => ['牛'], '牛' => ['鼠'], '虎' => ['猪'], '兔' => ['狗'],
+            '龙' => ['鸡'], '蛇' => ['猴'], '马' => ['羊'], '羊' => ['马'],
+            '猴' => ['蛇'], '鸡' => ['龙'], '狗' => ['兔'], '猪' => ['虎'],
+        ];
+        [$zhi, $wx] = $zhiWx[$sx];
+        $yiCount = count($yiChars);
+        $jiCount = count($jiChars);
+        $dist = [];
+        foreach ($yiChars as $__c) {
+            $w = (string) ($__c['wuxing'] ?? '');
+            if ($w !== '') { $dist[$w] = ($dist[$w] ?? 0) + 1; }
+        }
+        $distTxt = '';
+        if ($dist) {
+            arsort($dist);
+            $parts = [];
+            foreach ($dist as $w => $n) { $parts[] = $w . '行 ' . $n . ' 个'; }
+            $distTxt = '这些宜用字的五行分布是' . implode('、', $parts) . '。';
+        }
+        $heTxt = isset($hePairs[$sx])
+            ? '传统说法里' . $sx . '与' . implode('、', $hePairs[$sx]) . '相合，两个属相的用字习惯有重叠，可以互相参考。'
+            : '';
+        // 字根键名要翻成中文部首再展示，否则页面上会出现 shuip、mian 这种内部标识。
+        $rname = [
+            'cao'=>'艹','mu'=>'木','zhu'=>'竹','he'=>'禾','si'=>'糸','jinbu'=>'巾','zhou'=>'舟','gong'=>'弓',
+            'huo'=>'日/火','xin'=>'心','li'=>'立','nv'=>'女','mueye'=>'目','tu'=>'土','shan'=>'山','shi'=>'石',
+            'tian'=>'田','fu'=>'阝','yu'=>'玉','mian'=>'宀','yang'=>'羊','jin'=>'金','jinp'=>'钅','dao'=>'刀/刂',
+            'li2'=>'力','kou'=>'口','yan'=>'言','bei'=>'贝','bai'=>'白','you'=>'酉','shuip'=>'氵','shui'=>'水',
+            'yurain'=>'雨','zi'=>'子','yue'=>'月','yufish'=>'鱼','xuan'=>'玄',
+        ];
+        $fmtRoots = static function (array $ks) use ($rname): string {
+            if (!$ks) { return '—'; }
+            return implode('、', array_map(static fn($k) => $rname[$k] ?? $k, $ks));
+        };
+        $jiNote = $roots['ji'] ? '' : '本属相在站内字库没有可对应的忌用部首，因此不列忌用字。';
+        // 传统上有效、但字库无字的字根：如实说明缺口，而不是静默当成「无忌用字」。
+        $uncov = NameScorer::SX_UNCOVERED[$sx] ?? [];
+        $uncovTxt = $uncov
+            ? '传统说法里还应避开' . implode('、', $uncov) . '，但站内字库目前未收录这些部首的字，所以没列入忌用字。'
+            : '';
+
+        // 该生肖对应的近年年份。鼠年 2020 为基准，year % 12 == 4 即鼠年。
+        // 单生肖页只写「属龙起名」会丢掉「属龙是哪年」这部分通用搜索，标题里补上。
+        $sxIdx = array_search($sx, self::SHENGXIAO, true);
+        $years = [];
+        $nowY  = (int) date('Y');
+        for ($y = $nowY - 11; $y <= $nowY + 12; $y++) {
+            if (((($y - 4) % 12) + 12) % 12 === $sxIdx) { $years[] = $y; }
+        }
+        $years = array_slice($years, 0, 3);
+        $yearTxt = $years ? implode('、', $years) . '年' : '';
+
         $sexRaw = (string) ($p['sex'] ?? '');
         $sex = $this->parseSex($sexRaw);
         if ($sex === null) {
@@ -641,16 +705,20 @@ final class TaxonomyController
         $names = $sex === '' ? [] : $this->facetNames($sx, '', $sex);
 
         view('taxonomy/list', [
-            'title'    => '属' . $sx . $sexSuffix . '起名宜用字与忌用字_' . $sx . $sexSuffix . '名字用字 · ' . app('name'),
+            'title'    => '属' . $sx . '_' . $yearTxt . '出生与' . $sexSuffix . '起名宜用字忌用字 · ' . app('name'),
             'desc'     => '属' . $sx . '的宝宝起名宜用字根与忌用字根汇总，列出对应部首下的起名常用字及五行、笔画，并直达高分名字推荐。',
             'keywords' => '属' . $sx . '起名,属' . $sx . '宜用字,属' . $sx . '忌用字,' . $sx . $sexSuffix . '名字',
             'h1'       => '属' . $sx . $sexSuffix . '起名用字',
             'names'      => $names,
             'namesTitle' => $sex === '' ? '' : '属' . $sx . '的' . $sexLabel . '名字',
             'namesLead'  => $sex === '' ? '' : '下列名字均含属' . $sx . '的宜用字根，并按综合评分排序。',
-            'lead'     => '属' . $sx . '宜用字根：' . ($roots['yi'] ? implode('、', $roots['yi']) : '—')
-                . '；忌用字根：' . ($roots['ji'] ? implode('、', $roots['ji']) : '—')
-                . '。字根喜忌属民间约定，各流派说法不完全一致，此处仅作为一种参考口径。',
+            'lead'     => '属' . $sx . '对应地支「' . $zhi . '」，五行属' . $wx . '，近年对应年份为' . $yearTxt . '。'
+                . '宜用字根：' . $fmtRoots($roots['yi'])
+                . '；忌用字根：' . $fmtRoots($roots['ji']) . '。'
+                . $jiNote . $uncovTxt
+                . '按这套字根，站内字库筛出宜用字 ' . $yiCount . ' 个、忌用字 ' . $jiCount . ' 个。'
+                . $distTxt . $heTxt
+                . '字根喜忌属民间约定，各流派说法不完全一致，此处仅作为一种参考口径。',
             'kind'       => 'charpair',
             'groups'     => [
                 ['title' => '宜用字（推荐优先）', 'chars' => $yiChars],

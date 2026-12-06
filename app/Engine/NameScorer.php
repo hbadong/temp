@@ -96,18 +96,46 @@ final class NameScorer
      * 依据民俗三合、六合、六冲推导，与 Wuxing 无关；缺字根数据时回落到五行判定。
      */
     private const SX_RADICAL = [
-        '鼠' => ['yi' => ['shuip', 'kou', 'mi', 'yu'], 'ji' => ['ma', 'huo', 'che']],
-        '牛' => ['yi' => ['cao', 'shuip', 'mi', 'jin'], 'ji' => ['ma', 'yang', 'xin']],
-        '虎' => ['yi' => ['shan', 'mu', 'jin', 'huo'], 'ji' => ['shen', 'hou', 'shi']],
-        '兔' => ['yi' => ['cao', 'mu', 'mi', 'yi'], 'ji' => ['ji', 'you', 'che']],
-        '龙' => ['yi' => ['shuip', 'jin', 'yu', 'yu2'], 'ji' => ['tu', 'tian', 'mu', 'cao']],
-        '蛇' => ['yi' => ['cao', 'mu', 'tian', 'shan'], 'ji' => ['hai', 'hu', 'ren']],
-        '马' => ['yi' => ['cao', 'mi', 'mu', 'jin'], 'ji' => ['tian', 'che', 'shi']],
-        '羊' => ['yi' => ['cao', 'mu', 'mi', 'kou'], 'ji' => ['niu', 'chou', 'shi']],
-        '猴' => ['yi' => ['mu', 'jin', 'ren', 'shan'], 'ji' => ['hu', 'zhu', 'huo']],
-        '鸡' => ['yi' => ['mi', 'dou', 'shan', 'cao'], 'ji' => ['mao', 'tu', 'quan']],
-        '狗' => ['yi' => ['jin', 'ren', 'tian', 'shan'], 'ji' => ['ji', 'long', 'yang']],
-        '猪' => ['yi' => ['cao', 'mi', 'dou', 'shuip'], 'ji' => ['si', 'she', 'hou']],
+        // 键名必须是字库里真实存在的 radical_key（见 qm_char.radical_key）。
+        // 早先这张表混入了三类问题键，已逐一修正：
+        //   1) 站内不存在（ma/che/shen/hou/yi/hai/hu/ren/niu/chou/dou/mao/quan/long/she）——直接移除；
+        //   2) 同义异名（mi→mian 宀、yu2→yu 玉）——改为站内键名；
+        //   3) 同名不同义（zhu 在站内是「竹」不是「猪」、tu 是「土」不是「兔」、si 是「糸」不是「蛇」）
+        //      ——这类最危险，会把土部的字判成属鸡的忌用字，已全部移除。
+        // 移除后部分生肖的忌用字根会变少甚至为空，这是字库覆盖面所限，页面已如实说明。
+        '鼠' => ['yi' => ['shuip', 'kou', 'mian', 'yu'], 'ji' => ['huo']],
+        '牛' => ['yi' => ['cao', 'shuip', 'mian', 'jin'], 'ji' => ['yang', 'xin']],
+        '虎' => ['yi' => ['shan', 'mu', 'jin', 'huo'], 'ji' => ['shi']],
+        '兔' => ['yi' => ['cao', 'mu', 'mian'], 'ji' => ['you']],
+        '龙' => ['yi' => ['shuip', 'jin', 'yu'], 'ji' => ['tu', 'tian', 'mu', 'cao']],
+        '蛇' => ['yi' => ['cao', 'mu', 'tian', 'shan'], 'ji' => []],
+        '马' => ['yi' => ['cao', 'mian', 'mu', 'jin'], 'ji' => ['tian', 'shi']],
+        '羊' => ['yi' => ['cao', 'mu', 'mian', 'kou'], 'ji' => ['shi']],
+        '猴' => ['yi' => ['mu', 'jin', 'shan'], 'ji' => ['huo']],
+        '鸡' => ['yi' => ['mian', 'shan', 'cao'], 'ji' => []],
+        '狗' => ['yi' => ['jin', 'tian', 'shan'], 'ji' => ['yang']],
+        '猪' => ['yi' => ['cao', 'mian', 'shuip'], 'ji' => []],
+    ];
+
+    /**
+     * 生肖规则里原本列出、但站内字库没有对应部首的字根。
+     * 这些字根在传统说法中有效，字库里却没有任何该部首的字可筛，
+     * 因此不进 SX_RADICAL（否则会静默筛出空集，让人以为「该属相无忌用字」）。
+     * 页面据此如实说明缺口，而不是假装覆盖完整。
+     */
+    public const SX_UNCOVERED = [
+        '鼠' => ['马部', '车部'],
+        '牛' => ['马部'],
+        '虎' => ['身部', '犭部'],
+        '兔' => ['车部'],
+        '龙' => [],
+        '蛇' => ['虎部', '亻部'],
+        '马' => ['车部'],
+        '羊' => ['牛部'],
+        '猴' => ['虎部', '猪（豕部）'],
+        '鸡' => ['兔（卯）', '犬部'],
+        '狗' => ['龙部'],
+        '猪' => ['蛇（虫部）', '犭部'],
     ];
 
     public static function tone(string $pinyin): int
@@ -238,6 +266,7 @@ final class NameScorer
     private static function scoreYinyun(array $surnameData, array $nameData): array
     {
         $score = self::BASE['音韵'];
+        $loss = [];
         $notes = [];
         $all = array_merge($surnameData, $nameData);
 
@@ -256,22 +285,26 @@ final class NameScorer
             // 完全相同读音：最严重
             if ($pySeq[$i] !== '' && $pySeq[$i] === $pySeq[$i - 1]) {
                 $score -= 30;
+                $loss[] = ['reason' => '相邻字读音完全相同，易混淆', 'points' => 30];
                 $notes[] = '相邻字读音完全相同，易混淆';
                 continue;
             }
             // 声母相同（韵母不同）→ 拗口
             if ($smSeq[$i] !== '' && $smSeq[$i] === $smSeq[$i - 1] && $ymSeq[$i] !== $ymSeq[$i - 1]) {
                 $score -= 6;
+                $loss[] = ['reason' => '相邻字声母相同，发音略拗', 'points' => 6];
                 $notes[] = '相邻字声母相同，发音略拗';
             }
             // 韵母相同 → 叠韵
             if ($ymSeq[$i] !== '' && $ymSeq[$i] === $ymSeq[$i - 1]) {
                 $score -= 5;
+                $loss[] = ['reason' => '相邻字韵母相同，读来叠韵不响', 'points' => 5];
                 $notes[] = '相邻字韵母相同，读来叠韵不响';
             }
             // 声调相同 → 平直
             if ($toneSeq[$i] <= 4 && $toneSeq[$i] === $toneSeq[$i - 1]) {
                 $score -= 4;
+                $loss[] = ['reason' => '相邻字声调相同，读来略平', 'points' => 4];
                 $notes[] = '相邻字声调相同，读来略平';
             }
         }
@@ -306,13 +339,36 @@ final class NameScorer
         $hit = self::tabooHit($plainAll);
         if ($hit !== '') {
             $score -= 25;
+            $loss[] = ['reason' => '整体读音接近「' . $hit . '」，存在谐音歧义风险', 'points' => 25];
             $notes[] = '整体读音接近「' . $hit . '」，存在谐音歧义风险';
         }
 
         if (!$notes) {
             $notes[] = '声调有起伏，读来顺口';
         }
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes)];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes), 'loss' => $loss];
+    }
+
+
+    /**
+     * 各维度的实际基准分（未扣分、未加分时的起点）。
+     *
+     * 公开出来是为了回答「这一项只有 50 分，为什么没有扣分项」：
+     * 分数低不等于被扣了分，有些维度起点本身就低，靠加分项往上走。
+     * 注意搭配的起点在 HumanTouch 里，独特是按用字热度百分位动态计算的，没有固定基准。
+     */
+    public static function baseScores(): array
+    {
+        return [
+            '音韵' => self::BASE['音韵'],
+            '字义' => self::BASE['字义'],
+            '五行' => self::BASE['五行'],
+            '五格' => self::BASE['五格'],
+            '生肖' => self::BASE['生肖'],
+            '字形' => self::BASE['字形'],
+            '搭配' => 55.0,
+            '独特' => null,
+        ];
     }
 
     /** 生肖宜用 / 忌用字根（供生肖起名栏目页复用同一套口径） */
@@ -345,6 +401,7 @@ final class NameScorer
     private static function scoreShiyi(array $nameData, array $poems): array
     {
         $score = self::BASE['字义'];
+        $loss = [];
         $notes = [];
         $preferred = ['自然', '品格'];
 
@@ -367,21 +424,24 @@ final class NameScorer
             }
             if (($d['polarity'] ?? '') === 'negative') {
                 $score -= 25;
+                $loss[] = ['reason' => $d['char'] . '字含贬义或歧义，慎用', 'points' => 25];
                 $notes[] = $d['char'] . '字含贬义或歧义，慎用';
             }
             if ((int) ($d['is_common'] ?? 1) === 0) {
                 $score -= 8;
+                $loss[] = ['reason' => $d['char'] . '字不属常用字，书写与录入成本偏高', 'points' => 8];
             }
         }
 
         if (!$notes) {
             $notes[] = '字义明确，寓意正向';
         }
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes)];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes), 'loss' => $loss];
     }
 
     private static function scoreWuxing(array $nameData, array $bazi): array
     {
+        $loss = [];
         $xiyong = $bazi['strength']['xiyong'] ?? [];
         $jishen = $bazi['strength']['ji'] ?? ($bazi['strength']['jishen'] ?? []);
         $score = self::BASE['五行'];
@@ -410,9 +470,11 @@ final class NameScorer
             } elseif (in_array($wx, $jishen, true)) {
                 // 忌神：补之反损
                 $score -= 16;
+                $loss[] = ['reason' => $d['char'] . '(' . $wx . ')为忌神，不利', 'points' => 16];
                 $detail[] = $d['char'] . '(' . $wx . ')为忌神，不利';
             } else {
                 $score -= 6;
+                $loss[] = ['reason' => $d['char'] . '(' . $wx . ')非喜用', 'points' => 6];
                 $detail[] = $d['char'] . '(' . $wx . ')非喜用';
             }
         }
@@ -424,12 +486,14 @@ final class NameScorer
             if ($a !== '' && $b !== '') {
                 if ($a === $b) {
                     $score -= 6;
+                    $loss[] = ['reason' => '两字同属' . $a . '，补益偏于单一', 'points' => 6];
                     $detail[] = '两字同属' . $a . '，补益偏于单一';
                 } elseif ((Wuxing::SHENG[$a] ?? '') === $b || (Wuxing::SHENG[$b] ?? '') === $a) {
                     $score += 5;
                     $detail[] = '两字五行相生';
                 } elseif ((Wuxing::KE[$a] ?? '') === $b || (Wuxing::KE[$b] ?? '') === $a) {
                     $score -= 8;
+                    $loss[] = ['reason' => '两字五行相克', 'points' => 8];
                     $detail[] = '两字五行相克';
                 }
             }
@@ -444,6 +508,7 @@ final class NameScorer
 
     private static function scoreWuge(?array $wuge): array
     {
+        $loss = [];
         if ($wuge === null) {
             return ['score' => null, 'note' => '姓氏笔画未收录，五格未计算'];
         }
@@ -459,6 +524,7 @@ final class NameScorer
                 $score += 12;
             } else {
                 $score -= 12;
+                $loss[] = ['reason' => $g . '数理为凶（' . $cell['number'] . '）', 'points' => 12];
                 $notes[] = $g . '数理为凶（' . $cell['number'] . '）';
             }
         }
@@ -487,6 +553,7 @@ final class NameScorer
         $r2 = $rel($wx[1], $wx[2]); // 人格 → 地格
         if ($r1 === 'ke' || $r2 === 'ke') {
             $score -= 10;
+            $loss[] = ['reason' => '三才相克，配置略滞', 'points' => 10];
             $notes[] = '三才相克，配置略滞';
         } elseif ($r1 === 'sheng' && $r2 === 'sheng') {
             $score += 10;
@@ -497,11 +564,12 @@ final class NameScorer
             $score += 1;
         }
 
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '五格数理配置良好'];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '五格数理配置良好', 'loss' => $loss];
     }
 
     private static function scoreShengxiao(array $nameData, array $bazi): array
     {
+        $loss = [];
         $sx = (string) ($bazi['shengxiao'] ?? '');
         $map = self::shengxiaoWuxing($sx);
         $roots = self::SX_RADICAL[$sx] ?? ['yi' => [], 'ji' => []];
@@ -521,6 +589,7 @@ final class NameScorer
             }
             if ($rk !== '' && $roots['ji'] && in_array($rk, $roots['ji'], true)) {
                 $score -= 12;
+                $loss[] = ['reason' => $d['char'] . '（' . ($d['radical'] ?? '') . '部）犯生肖' . $sx . '忌用字根', 'points' => 12];
                 $notes[] = $d['char'] . '（' . ($d['radical'] ?? '') . '部）犯生肖' . $sx . '忌用字根';
                 continue;
             }
@@ -532,6 +601,7 @@ final class NameScorer
                 $score += 6;
             } elseif (in_array($wx, $map['ji'], true)) {
                 $score -= 10;
+                $loss[] = ['reason' => $d['char'] . '与生肖' . $sx . '相冲', 'points' => 10];
                 $notes[] = $d['char'] . '与生肖' . $sx . '相冲';
             }
         }
@@ -539,12 +609,13 @@ final class NameScorer
         $note = $notes
             ? implode('；', $notes)
             : ($hits ? implode('；', $hits) : ('生肖' . $sx . '宜' . implode('', $map['yi']) . '，名字五行相合'));
-        return ['score' => self::clamp($score), 'note' => $note];
+        return ['score' => self::clamp($score), 'note' => $note, 'loss' => $loss];
     }
 
     private static function scoreZixing(array $nameData): array
     {
         $score = self::BASE['字形'];
+        $loss = [];
         $notes = [];
 
         if (count($nameData) === 2
@@ -556,11 +627,13 @@ final class NameScorer
                 $notes[] = '两字笔画均衡，书写匀称';
             } else {
                 $score -= 8;
+                $loss[] = ['reason' => '两字笔画差距较大，书写失衡', 'points' => 8];
                 $notes[] = '两字笔画差距较大，书写失衡';
             }
             if (($nameData[0]['radical_key'] ?? '') !== ''
                 && $nameData[0]['radical_key'] === ($nameData[1]['radical_key'] ?? '')) {
                 $score -= 8;
+                $loss[] = ['reason' => '两字部首相同，字形重复', 'points' => 8];
                 $notes[] = '两字部首相同，字形重复';
             }
             // 结构搭配：上下 / 左右 / 独体，错落为佳
@@ -574,11 +647,12 @@ final class NameScorer
         foreach ($nameData as $d) {
             if ((int) ($d['is_common'] ?? 1) === 0) {
                 $score -= 12;
+                $loss[] = ['reason' => $d['char'] . '字较为生僻', 'points' => 12];
                 $notes[] = $d['char'] . '字较为生僻';
             }
         }
 
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '字形简洁，易于书写'];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes) ?: '字形简洁，易于书写', 'loss' => $loss];
     }
 
     private static function tags(array $dims, array $nameData): array

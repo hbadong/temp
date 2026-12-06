@@ -29,9 +29,24 @@ $navItems = [
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#241c18">
 <meta name="format-detection" content="telephone=no">
-<title><?= e($title ?? app('name')) ?></title>
-<meta name="description" content="<?= e($desc ?? app('name') . '：' . app('slogan')) ?>">
+<?php
+// 分页页（?p=N）原来与第 1 页共用同一 title，多页并列会形成重复标题。
+// 从第 2 页起补上页码让每页标题有区分；深分页（>5）由下方规则置为 noindex。
+$__pg = function_exists('page_no') ? page_no() : 1;
+$__pgSuffix  = $__pg > 1 ? '（第' . $__pg . '页）' : '';
+$__titleFull = ($title ?? app('name')) . $__pgSuffix;
+$__descFull  = ($desc ?? app('name') . '：' . app('slogan')) . $__pgSuffix;
+?>
+<title><?= e($__titleFull) ?></title>
+<meta name="description" content="<?= e($__descFull) ?>">
 <meta name="keywords" content="<?= e($keywords ?? '起名,宝宝起名,八字起名,姓名测试,五行取名,五格数理,名字打分') ?>">
+<?php
+// 深分页（第 6 页起）不再单独收录：内容重复度高、收录价值低，白占抓取预算；
+// 用 noindex,follow 保留链接跟随，蜘蛛仍能顺着走到更深的列表项。
+if (empty($robots) && page_no() > 5) {
+    $robots = 'noindex,follow';
+}
+?>
 <?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>"><?php endif; ?>
 <?php
 // 分页页必须自指规范链接。canonical_path() 会丢掉查询串，
@@ -55,7 +70,7 @@ if (!empty($pageRel['prev'])): ?><link rel="prev" href="<?= e(site_url(ltrim($pa
 <?php endif; ?>
 <meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
 <meta property="og:site_name" content="<?= e(app('name')) ?>">
-<meta property="og:title" content="<?= e($title ?? app('name')) ?>">
+<meta property="og:title" content="<?= e($__titleFull) ?>">
 <meta property="og:description" content="<?= e($desc ?? app('name') . '：' . app('slogan')) ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta name="twitter:card" content="summary">
@@ -193,5 +208,19 @@ if (!empty($breadcrumb)) {
 <?php endif; ?>
 
 <script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<?php if (baidu_auto_push()): ?>
+<?php // 百度自动推送：页面被访问时把当前 URL 直接提交给抓取队列，比等自然抓取快 ?>
+<script>
+(function () {
+  var src = 'https:' === document.location.protocol
+    ? 'https://zz.bdstatic.com/linksubmit/push.js'
+    : 'http://push.zhanzhang.baidu.com/push.js';
+  var bp = document.createElement('script');
+  bp.src = src;
+  var s = document.getElementsByTagName('script')[0];
+  s.parentNode.insertBefore(bp, s);
+})();
+</script>
+<?php endif; ?>
 </body>
 </html>

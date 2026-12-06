@@ -21,7 +21,6 @@ CREATE TABLE IF NOT EXISTS `qm_char` (
   `freq`           INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '人名使用热度权重，用于重名估算',
   `imagery`        VARCHAR(16)  NOT NULL DEFAULT '' COMMENT '意象分类：自然/品格/器物/虚词',
   `polarity`       VARCHAR(8)   NOT NULL DEFAULT 'neutral' COMMENT '褒贬：positive/neutral/negative',
-  `is_trendy`      TINYINT NOT NULL DEFAULT 0 COMMENT '是否网红高频字',
   `structure`      VARCHAR(8)   NOT NULL DEFAULT '' COMMENT '字形结构：上下/左右/独体/包围',
   `semantic`       VARCHAR(8)   NOT NULL DEFAULT '' COMMENT '语义域：天象/水文/草木/山石/时令/德行/才学/宫室/姿容/人伦/玉石/金器/织物/舟车',
   `tone`           VARCHAR(4)   NOT NULL DEFAULT '中' COMMENT '气质：柔/刚/中',

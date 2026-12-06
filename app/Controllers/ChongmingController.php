@@ -13,7 +13,7 @@ final class ChongmingController
         );
         $trendy = Db::all(
             "SELECT `char`, pinyin, wuxing, meaning, freq FROM qm_char
-             WHERE status = 1 AND is_trendy = 1 ORDER BY freq DESC LIMIT 16"
+             WHERE status = 1 AND era = 'modern' ORDER BY freq DESC LIMIT 16"
         );
         view('chongming/index', [
             'breadcrumb' => ['首页' => '/', '重名查询' => ''],
@@ -78,7 +78,7 @@ final class ChongmingController
             $detail[] = [
                 'char'   => $c,
                 'freq'   => $f,
-                'trendy' => (int) ($all[$c]['is_trendy'] ?? 0) === 1,
+                'trendy' => ($all[$c]['era'] ?? '') === 'modern',
             ];
         }
 

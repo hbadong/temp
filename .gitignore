@@ -31,3 +31,16 @@ tools/merged.tsv
 
 # sitemap 构建期产物（由 bin/gen_seo.php / bin/build_data.php / bin/install.php 生成）
 /public/sitemap.xml
+
+# 安装锁（安装完成后由安装向导写入）
+storage/install.lock
+
+# 自动升级的锁、日志与配置备份
+storage/upgrade.lock
+storage/backup/
+
+# 名字图谱与拓扑缓存（体积大，不入库）
+data/edges*.jsonl
+data/topo_cache.json
+data/edges_before.jsonl
+data/edges_full.json

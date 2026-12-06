@@ -67,6 +67,20 @@ final class CharController
             'facetLinks'  => $facetLinks,
             // 单字页是三级内容页（首页 / 汉字大全 / 单字），补上面包屑让层级可被结构化数据表达。
             'breadcrumb'  => ['首页' => '/', '汉字大全' => '/zidian/', $row['char'] => ''],
+            // 单字页本质是「字条」，用 DefinedTerm 标注比泛型的 Article 更准确：
+            // 搜索引擎能直接识别这是字典里的一条词条，并归入同一个 DefinedTermSet。
+            'jsonld'      => [[
+                '@context'    => 'https://schema.org',
+                '@type'       => 'DefinedTerm',
+                'name'        => $row['char'],
+                'description' => mb_substr($row['meaning'], 0, 200),
+                'termCode'    => $row['char'],
+                'inDefinedTermSet' => [
+                    '@type' => 'DefinedTermSet',
+                    'name'  => '起名字典',
+                    'url'   => site_url('zidian/'),
+                ],
+            ]],
         ]);
     }
 }

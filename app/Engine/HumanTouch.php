@@ -82,6 +82,7 @@ final class HumanTouch
      */
     public static function scorePairing(array $nameData, string $sex = ''): array
     {
+        $loss = [];
         $score = 55.0;
         $notes = [];
 
@@ -104,6 +105,7 @@ final class HumanTouch
                     $notes[] = '自然意象与人文意象相配，层次分明';
                 } else {
                     $score -= 18;
+                    $loss[] = ['reason' => '两字语义跨度较大，意象略显疏离', 'points' => 18];
                     $notes[] = '两字语义跨度较大，意象略显疏离';
                 }
             }
@@ -112,6 +114,7 @@ final class HumanTouch
             $tb = self::tone($b);
             if ($ta !== '中' && $tb !== '中' && $ta !== $tb) {
                 $score -= 20;
+                $loss[] = ['reason' => '柔美字与刚硬字并置，气质不够统一', 'points' => 20];
                 $notes[] = '柔美字与刚硬字并置，气质不够统一';
             } elseif ($ta === $tb && $ta !== '中') {
                 $score += 10;
@@ -122,6 +125,7 @@ final class HumanTouch
             $gb = (string) ($b['gender'] ?? 'u');
             if ($ga !== 'u' && $gb !== 'u' && $ga !== $gb) {
                 $score -= 22;
+                $loss[] = ['reason' => '两字性别倾向相反，用作名字易生歧义', 'points' => 22];
                 $notes[] = '两字性别倾向相反，用作名字易生歧义';
             }
         }
@@ -137,6 +141,7 @@ final class HumanTouch
         foreach ($nameData as $d) {
             if (self::isDated($d)) {
                 $score -= 10;
+                $loss[] = ['reason' => $d['char'] . '字是上一代高频用字，用于新生儿显旧', 'points' => 10];
                 $notes[] = $d['char'] . '字是上一代高频用字，用于新生儿显旧';
             }
         }
@@ -155,7 +160,7 @@ final class HumanTouch
         if (!$notes) {
             $notes[] = '两字搭配自然，读来顺口';
         }
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes)];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes), 'loss' => $loss];
     }
 
     /**
@@ -194,6 +199,7 @@ final class HumanTouch
     /** 独特度维度：常见度越低得分越高，常见度过高（撞名风险大）扣分 */
     public static function scoreUniqueness(array $nameData): array
     {
+        $loss = [];
         $common = self::uniquenessPercentile($nameData);
         // 真人起名两头都不走：既避开满街撞名的热门组合，也不会专挑冷僻字。
         // 常见度落在 35 上下最舒服，越往两端越收分。
@@ -212,15 +218,16 @@ final class HumanTouch
         }
         $trendy = [];
         foreach ($nameData as $d) {
-            if ((int) ($d['is_trendy'] ?? 0) === 1) {
+            if (($d['era'] ?? '') === 'modern') {
                 $trendy[] = $d['char'];
             }
         }
         if ($trendy) {
             $score -= 8;
+            $loss[] = ['reason' => '含近年高频撞名用字：' . implode('、', $trendy), 'points' => 8];
             $notes[] = '含近年高频撞名用字：' . implode('、', $trendy);
         }
-        return ['score' => self::clamp($score), 'note' => implode('；', $notes)];
+        return ['score' => self::clamp($score), 'note' => implode('；', $notes), 'loss' => $loss];
     }
 
     private static function clamp(float $v): int

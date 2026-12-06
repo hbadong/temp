@@ -196,6 +196,7 @@ final class AdminController
             'kw'    => $kw,
             'page'  => $page,
             'pages' => max(1, (int) ceil($total / $per)),
+            'total' => $total,
             'showAll' => $showAll,
         ]);
     }
@@ -219,6 +220,16 @@ final class AdminController
         if ($char === '' || !preg_match('/^[\x{4e00}-\x{9fa5}]$/u', $char)) {
             redirect('admin/chars/?err=char');
         }
+        // 字频与年代感联动：era=modern 语义上就是「近年高频用字」，字频必须是最高档。
+        // 否则后台把某字改成 modern 后字频仍停在 150，两个字段互相矛盾，
+        // 「独特」维度的计算与页面展示会对不上。反向同理：不再算流行字时字频从 1000 回落。
+        $era  = mb_substr(post('era'), 0, 32);
+        $freq = max(0, (int) post('freq', '0'));
+        if ($era === 'modern' && $freq < 1000) {
+            $freq = 1000;
+        } elseif ($era !== 'modern' && $freq >= 1000) {
+            $freq = 600;
+        }
         $data = [
             'char'           => $char,
             'pinyin'         => mb_substr(post('pinyin'), 0, 64),
@@ -231,14 +242,13 @@ final class AdminController
             'is_common'      => post('is_common') === '1' ? 1 : 0,
             'meaning'        => mb_substr(post('meaning'), 0, 500),
             'wuxing_method'  => mb_substr(post('wuxing_method'), 0, 32),
-            'freq'           => max(0, (int) post('freq', '0')),
+            'freq'           => $freq,
             'imagery'        => mb_substr(post('imagery'), 0, 200),
             'polarity'       => mb_substr(post('polarity'), 0, 16),
-            'is_trendy'      => post('is_trendy') === '1' ? 1 : 0,
             'structure'      => mb_substr(post('structure'), 0, 16),
             'semantic'       => mb_substr(post('semantic'), 0, 200),
             'tone'           => mb_substr(post('tone'), 0, 16),
-            'era'            => mb_substr(post('era'), 0, 32),
+            'era'            => $era,
             'status'         => post('status', '1') === '1' ? 1 : 0,
         ];
         if ($id > 0) {
@@ -271,8 +281,41 @@ final class AdminController
     public function articles(): void
     {
         $this->auth();
-        $rows = Db::all('SELECT * FROM qm_article ORDER BY id DESC');
-        $this->render('admin/articles', ['title' => '文章管理 · 后台', 'rows' => $rows]);
+        $page = page_no();
+        $per = 20;
+        $where = '1 = 1';
+        $bind = [];
+        $kw = get_param('kw');
+        if ($kw !== '') {
+            $where .= ' AND (title LIKE ? OR slug LIKE ?)';
+            $bind[] = '%' . $kw . '%';
+            $bind[] = '%' . $kw . '%';
+        }
+        $cat = get_param('category');
+        if ($cat !== '') {
+            $where .= ' AND category = ?';
+            $bind[] = $cat;
+        }
+        $st = get_param('status');
+        if ($st === '0' || $st === '1') {
+            $where .= ' AND status = ?';
+            $bind[] = (int) $st;
+        }
+        $total = (int) Db::value("SELECT COUNT(*) FROM qm_article WHERE {$where}", $bind);
+        $rows = Db::all(
+            "SELECT * FROM qm_article WHERE {$where} ORDER BY id DESC LIMIT " . $per . ' OFFSET ' . (($page - 1) * $per),
+            $bind
+        );
+        $cats = Db::all("SELECT DISTINCT category FROM qm_article WHERE category <> '' ORDER BY category");
+        $this->render('admin/articles', [
+            'title' => '文章管理 · 后台',
+            'rows'  => $rows,
+            'page'  => $page,
+            'pages' => max(1, (int) ceil($total / $per)),
+            'total' => $total,
+            'cats'  => array_column($cats, 'category'),
+            'f'     => ['kw' => $kw, 'category' => $cat, 'status' => $st],
+        ]);
     }
 
     public function articleEdit(array $params): void
@@ -370,5 +413,160 @@ final class AdminController
             Db::run('DELETE FROM qm_order WHERE status = 0 AND created_at < ?', [$before]);
         }
         redirect('admin/orders/?cleaned=' . $n);
+    }
+
+    // ---------------- 账号设置 ----------------
+
+    /** 当前登录账号 */
+    private function me(): array
+    {
+        $row = Db::one('SELECT * FROM qm_admin WHERE id = ?', [(int) ($_SESSION['admin_id'] ?? 0)]);
+        if (!$row) {
+            redirect('admin/login');
+        }
+        return $row;
+    }
+
+    /** 账号设置页：修改登录用户名与密码 */
+    public function profileForm(): void
+    {
+        $this->auth();
+        $this->render('admin/profile', [
+            'title' => '账号设置 · 后台',
+            'row'   => $this->me(),
+            'ok'    => get_param('ok'),
+            'err'   => get_param('err'),
+        ]);
+    }
+
+    /**
+     * 保存账号设置。
+     * 改用户名与改密码都要求先验证当前密码：后台登录态可能被遗留的浏览器会话沿用，
+     * 只有重新输入密码才能确认操作者本人还在场。
+     */
+    public function profileSave(): void
+    {
+        $this->auth();
+        csrf_verify();
+        $row = $this->me();
+        $id = (int) $row['id'];
+
+        if (!password_verify((string) ($_POST['current_password'] ?? ''), (string) $row['password_hash'])) {
+            redirect('admin/profile/?err=current');
+        }
+        $user = post('username');
+        if (!preg_match('/^[A-Za-z0-9_]{3,32}$/', $user)) {
+            redirect('admin/profile/?err=user');
+        }
+        $dup = Db::value('SELECT id FROM qm_admin WHERE username = ? AND id <> ?', [$user, $id]);
+        if ($dup) {
+            redirect('admin/profile/?err=dup');
+        }
+
+        $data = ['username' => $user];
+        $new = (string) ($_POST['new_password'] ?? '');
+        if ($new !== '') {
+            if (strlen($new) < 8) {
+                redirect('admin/profile/?err=short');
+            }
+            if ($new !== (string) ($_POST['new_password2'] ?? '')) {
+                redirect('admin/profile/?err=mismatch');
+            }
+            $data['password_hash'] = password_hash($new, PASSWORD_DEFAULT);
+        }
+        Db::update('qm_admin', $data, 'id = ?', [$id]);
+        $_SESSION['admin_name'] = $user;
+        if (isset($data['password_hash'])) {
+            // 改了密码就换一次会话 ID，让可能存在的旧会话失效（防会话固定）
+            session_regenerate_id(true);
+        }
+        redirect('admin/profile/?ok=1');
+    }
+
+    // ---------------- 系统与升级 ----------------
+
+    /** 系统信息与版本更新检查 */
+    public function system(): void
+    {
+        $this->auth();
+        $upd = Updater::check();
+        $result = $_SESSION['upgrade_result'] ?? null;
+        unset($_SESSION['upgrade_result']);
+        $pushed = $_SESSION['baidu_push_result'] ?? null;
+        unset($_SESSION['baidu_push_result']);
+        $this->render('admin/system', [
+            'title'    => '系统与升级 · 后台',
+            'upd'      => $upd,
+            'env'      => $this->envInfo(),
+            'checked'  => get_param('checked') === '1',
+            'cap'      => Updater::capabilities(),
+            'result'   => is_array($result) ? $result : null,
+            'logs'     => Updater::logs(10),
+            'baidu'    => [
+                'ready'  => BaiduPush::ready(),
+                'total'  => count(BaiduPush::urlsFromSitemap()),
+                'result' => is_array($pushed) ? $pushed : null,
+            ],
+        ]);
+    }
+
+    /** 立即检查更新（清缓存后重查） */
+    public function checkUpdate(): void
+    {
+        $this->auth();
+        csrf_verify();
+        Updater::clearCache();
+        Updater::check(true);
+        redirect('admin/system/?checked=1');
+    }
+
+    /** 一键自动升级：git 拉取 + 数据库迁移，失败尽量回滚 */
+    public function upgrade(): void
+    {
+        $this->auth();
+        csrf_verify();
+        $force = post('force') === '1';
+        $_SESSION['upgrade_result'] = Updater::upgrade($force);
+        redirect('admin/system/?upgraded=1');
+    }
+
+    /** 一键把最近更新的 URL 推送到百度普通收录 */
+    public function baiduPush(): void
+    {
+        $this->auth();
+        csrf_verify();
+        @set_time_limit(300);
+        $limit = (int) post('limit');
+        if ($limit < 1 || $limit > 2000) {
+            $limit = 500;
+        }
+        $urls = BaiduPush::urlsFromSitemap();
+        $urls = array_slice($urls, -$limit);
+        $res = BaiduPush::pushAll($urls);
+        $res['at'] = date('Y-m-d H:i:s');
+        $res['limit'] = $limit;
+        $_SESSION['baidu_push_result'] = $res;
+        redirect('admin/system/?pushed=1');
+    }
+
+    /** 运行环境概览 */
+    private function envInfo(): array
+    {
+        $driver = (string) Config::get('db.driver');
+        $info = [
+            ['运行环境', PHP_VERSION, PHP_SAPI === 'cli' ? 'CLI' : 'Web'],
+            ['数据库', $driver === 'sqlite' ? 'SQLite' : 'MySQL', $driver === 'sqlite'
+                ? (string) Config::get('db.sqlite')
+                : Config::get('db.host') . ':' . Config::get('db.port') . '/' . Config::get('db.database')],
+            ['站点地址', (string) app('base_url') ?: '未配置（按访问域名识别）', ''],
+            ['支付通道', (string) app('pay_mode'), ''],
+            ['整页缓存', Config::get('app.page_cache') ? '开启' : '关闭', Config::get('app.page_cache_ttl') . ' 秒'],
+            ['时区', (string) app('timezone'), date('Y-m-d H:i:s')],
+        ];
+        if ($driver === 'sqlite') {
+            $f = (string) Config::get('db.sqlite');
+            $info[] = ['库文件', is_file($f) ? number_format(filesize($f) / 1048576, 1) . ' MB' : '不存在', $f];
+        }
+        return $info;
     }
 }

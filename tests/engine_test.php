@@ -458,6 +458,17 @@ foreach ($dimVals as $k => $v) { $w = NameScorer::WEIGHTS[$k] ?? 0; $tSum += $v 
 check('总分与权重口径一致', abs($rep['score'] - round($tSum / $tW)) <= 1,
     '页内 ' . $rep['score'] . ' vs 复算 ' . round($tSum / $tW));
 
+// 字频与年代感必须自洽：era=modern 就是「近年高频用字」，字频必须是最高档 1000。
+// 这两个字段曾经各自维护（is_trendy 与 era）导致漂移，现已合并，这条断言防止再次出现不一致。
+$badFreq = [];
+foreach (NameGenerator::loadChars() as $__c) {
+    if (($__c['era'] ?? '') === 'modern' && (int) ($__c['freq'] ?? 0) < 1000) {
+        $badFreq[] = $__c['char'];
+    }
+}
+check('era=modern 的字字频均为最高档', !$badFreq,
+    '不一致的字：' . implode('、', array_slice($badFreq, 0, 10)));
+
 
 echo "\n结果：{$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

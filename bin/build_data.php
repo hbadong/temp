@@ -888,7 +888,6 @@ foreach (explode("\n", trim($rows)) as $line) {
         'freq'           => 150,
         'imagery'        => '',
         'polarity'       => 'positive',
-        'is_trendy'      => 0,
         'structure'      => '',
         'semantic'       => '',
         'tone'           => '中',
@@ -1049,17 +1048,19 @@ foreach ($imageryByRadical as $tag => $keys) {
 foreach ($chars as &$c) {
     $c['imagery']   = $imageryOf[$c['radical_key']] ?? '';
     $c['polarity']  = in_array($c['char'], $negative, true) ? 'negative' : 'positive';
-    $c['is_trendy'] = in_array($c['char'], $trendy, true) ? 1 : 0;
-    // 字频分四档：网红字 1000 / 大众常见字 600 / 中频起名用字 300 / 其余 150。
+    // 年代感是唯一来源：is_trendy 曾是它的二值派生（era=modern ⇔ is_trendy=1），
+    // 同一份信息存两份只会导致两处判定漂移，已合并为 era 一个字段。
+    // 上代字优先于流行字——一个字不可能同时属于两个年代层。
+    $c['era'] = isset($datedOf[$c['char']]) ? 'dated'
+        : (in_array($c['char'], $trendy, true) ? 'modern' : 'classic');
+    // 字频分四档：近年流行字 1000 / 大众常见字 600 / 中频起名用字 300 / 其余 150。
     // 分档过粗会让「独特」维度饱和（大量组合并列最低档），故保留中频一档。
-    $c['freq'] = $c['is_trendy'] ? 1000
+    $c['freq'] = $c['era'] === 'modern' ? 1000
         : (in_array($c['char'], $hotChars, true) ? 600
         : (in_array($c['char'], $midChars, true) ? 300 : 150));
     $c['structure'] = $structure[$c['char']] ?? '';
     $c['semantic']   = $semanticOf[$c['char']] ?? '';
     $c['tone']       = $toneOf[$c['char']] ?? '中';
-    $c['era']        = isset($datedOf[$c['char']]) ? 'dated'
-        : ($c['is_trendy'] ? 'modern' : 'classic');
 }
 unset($c);
 

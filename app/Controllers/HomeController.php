@@ -23,40 +23,54 @@ final class HomeController
         ]);
 
         // 首页展示：按五行分组的常用字
-        $chars = Db::all("SELECT `char`, pinyin, wuxing, meaning FROM qm_char
-                          WHERE status = 1 AND is_common = 1 ORDER BY " . sql_rand() . " LIMIT 24");
-        $articles = Db::all("SELECT slug, title, summary FROM qm_article WHERE status = 1 ORDER BY id DESC LIMIT 5");
-        $today = Almanac::day(date('Y-m-d'));
-
-        // 高分好名：取评分最高的双字名，用于「热门推荐」
-        $hotNames = Db::all("SELECT id, name, pinyin, gender, wuxing, score, summary
-                             FROM qm_name WHERE score >= 90
-                             ORDER BY score DESC, id ASC LIMIT 12");
-
-        // 只保留字库里确实收录的热门字，避免出现死链
-        $hotChars = [];
-        if (self::HOT_CHARS) {
-            $in = implode(',', array_fill(0, count(self::HOT_CHARS), '?'));
-            $rows = Db::all("SELECT `char` FROM qm_char WHERE status = 1 AND `char` IN ($in)", self::HOT_CHARS);
-            $have = array_column($rows, 'char');
-            foreach (self::HOT_CHARS as $c) {
-                if (in_array($c, $have, true)) { $hotChars[] = $c; }
-            }
+        // 首页展示：按五行分组的常用字。
+        // 原来这条 SQL 带 ORDER BY RAND()，每次请求都要对全表排序且结果无法缓存。
+        // 改为缓存「常用字池」，再从池里随机取 24 个：随机性还在，查询只剩一次。
+        $charPool = cache_remember('home_char_pool', 600, static fn(): array => Db::all(
+            "SELECT `char`, pinyin, wuxing, meaning FROM qm_char WHERE status = 1 AND is_common = 1"
+        ));
+        $chars = [];
+        if ($charPool) {
+            $pick = (array) array_rand($charPool, min(24, count($charPool)));
+            foreach ($pick as $__k) { $chars[] = $charPool[$__k]; }
         }
+        // 最新文章、高分名字、热门字三块一起缓存：都是变动很慢的展示数据。
+        [$articles, $hotNames, $hotChars] = cache_remember('home_feed', 600, static function (): array {
+            $articles = Db::all("SELECT slug, title, summary FROM qm_article WHERE status = 1 ORDER BY id DESC LIMIT 5");
+            // 高分好名：取评分最高的双字名，用于「热门推荐」
+            $hotNames = Db::all("SELECT id, name, pinyin, gender, wuxing, score, summary
+                                 FROM qm_name WHERE score >= 90
+                                 ORDER BY score DESC, id ASC LIMIT 12");
+            // 只保留字库里确实收录的热门字，避免出现死链
+            $hotChars = [];
+            if (HomeController::HOT_CHARS) {
+                $in = implode(',', array_fill(0, count(HomeController::HOT_CHARS), '?'));
+                $rows = Db::all("SELECT `char` FROM qm_char WHERE status = 1 AND `char` IN ($in)", HomeController::HOT_CHARS);
+                $have = array_column($rows, 'char');
+                foreach (HomeController::HOT_CHARS as $c) {
+                    if (in_array($c, $have, true)) { $hotChars[] = $c; }
+                }
+            }
+            return [$articles, $hotNames, $hotChars];
+        });
+        $today = Almanac::day(date('Y-m-d'));
 
         // ---- 全站索引：把各层内容铺到首页 ----
         // 首页出链密度是收录速度的关键变量。头部起名站的首页普遍把姓氏、字目、
         // 高分名字与各分面入口直接铺开（数千条直链），让爬虫一次抓取就能覆盖主要层级，
         // 不必靠逐层点击。这里按同一思路做「全站索引」，每块都指向真实可访问的页面。
-        $indexSurnames = Db::all('SELECT surname, pinyin FROM qm_surname ORDER BY strokes, surname');
-        // 汉字索引只铺频次最高的 80 个字。全量 813 字已由 /zidian/juhe/ 一页覆盖，
-        // 首页再重复铺一遍只会摊薄首页权重，抓取路径并不会因此变短。
-        $indexChars = Db::all('SELECT `char`, pinyin, wuxing FROM qm_char WHERE status = 1
-                               ORDER BY freq DESC, kangxi_strokes, `char` LIMIT 80');
-        $indexNames = Db::all('SELECT id, name, gender, score FROM qm_name
-                               ORDER BY score DESC, id ASC LIMIT 240');
+        // 这三块是索引数据，变动慢（姓氏表、字库、名字榜），与上面的统计一样缓存 10 分钟。
+        // 单条查询在本机实测约 40-50ms，三次串行就占了首页 TTFB 的三分之一。
+        [$indexSurnames, $indexChars, $indexNames] = cache_remember('home_index', 600, static fn(): array => [
+            Db::all('SELECT surname, pinyin FROM qm_surname ORDER BY strokes, surname'),
+            // 汉字索引只铺频次最高的 80 个字。全量 813 字已由 /zidian/juhe/ 一页覆盖，
+            // 首页再重复铺一遍只会摊薄首页权重，抓取路径并不会因此变短。
+            Db::all('SELECT `char`, pinyin, wuxing FROM qm_char WHERE status = 1
+                     ORDER BY freq DESC, kangxi_strokes, `char` LIMIT 80'),
+            Db::all('SELECT id, name, gender, score FROM qm_name
+                     ORDER BY score DESC, id ASC LIMIT 240'),
+        ]);
         $indexTags = array_keys(TaxonomyController::tagDefs());
-
         // 分面入口：字典 6 维 + 名字 4 维，逐条给出可点链接
         $indexFacets = [];
         foreach (TaxonomyController::WUXING as $w) {
@@ -98,7 +112,8 @@ final class HomeController
         }
 
         view('home/index', [
-            'title'       => app('name') . ' · ' . app('slogan'),
+            'title'       => app('name') . '_宝宝起名_八字起名_姓名测试打分_免费取名',
+            'desc'        => '按生辰八字与五行喜用生成可解释的名字方案，并提供姓名测试打分、汉字五行笔画查询、诗词出处与重名查询。每项结果都给出评分明细与算法口径，可自行核验。',
             'stats'       => $stats,
             'chars'       => $chars,
             'articles'    => $articles,

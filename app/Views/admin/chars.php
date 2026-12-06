@@ -3,11 +3,16 @@
    <?php if ($showAll): ?><a href="<?= e(url('admin/chars/')) ?>">只看上架</a>
    <?php else: ?><a href="<?= e(url('admin/chars/?show=all')) ?>">显示已下架</a><?php endif; ?>
 </p>
-<form class="card" action="<?= e(url('admin/chars/')) ?>" method="get" style="display:flex;gap:10px">
-  <input type="text" name="kw" value="<?= e($kw) ?>" placeholder="按字 / 拼音 / 释义筛选"
-         style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px">
-  <button class="btn" type="submit">筛选</button>
-</form>
+<div class="card">
+  <div class="card-body">
+    <form class="filter-bar" action="<?= e(url('admin/chars/')) ?>" method="get">
+      <?php if ($showAll): ?><input type="hidden" name="show" value="all"><?php endif; ?>
+      <input type="text" name="kw" value="<?= e($kw) ?>" placeholder="按字 / 拼音 / 释义筛选">
+      <button class="btn" type="submit">筛选</button>
+      <span class="muted">共 <?= (int) $total ?> 个字</span>
+    </form>
+  </div>
+</div>
 <div class="table-wrap">
   <table class="data">
     <tr><th>字</th><th>拼音</th><th>简体笔画</th><th>康熙笔画</th><th>五行</th><th>部首</th>
@@ -42,9 +47,4 @@
     <?php endforeach; ?>
   </table>
 </div>
-<div class="pager">
-  <?php for ($i = 1; $i <= $pages; $i++): ?>
-    <?php if ($i === $page): ?><span class="cur"><?= $i ?></span>
-    <?php else: ?><a href="<?= e(url('admin/chars/?' . http_build_query(array_filter(['p' => $i, 'kw' => $kw, 'show' => $showAll ? 'all' : ''])))) ?>"><?= $i ?></a><?php endif; ?>
-  <?php endfor; ?>
-</div>
+<?= pager_html($page, $pages, 'admin/chars/', array_filter(['kw' => $kw, 'show' => $showAll ? 'all' : ''])) ?>

@@ -1,7 +1,14 @@
 <?php
 /** 渲染单个名字卡片 */
 $card = function (array $n, bool $unlocked) {
+    // 每个评分维度对应的知识文章：让「这个分数怎么来的」能点进去看，而不是只给一个数字
+    $dimDocs = [
+        '音韵' => 'yinyun', '字义' => 'qiming-jichu', '搭配' => 'qiming-jichu',
+        '独特' => 'chongming', '五行' => 'wuxing-rumen', '五格' => 'wuge-shuli',
+        '生肖' => 'shengxiao-zigen', '字形' => 'zixing',
+    ];
     $dims  = $n['dims'] ?? [];
+    $bases = NameScorer::baseScores();
     $chars = $n['chars'] ?? [];
     $stk   = array_map(fn($c) => (int) $c['strokes'], $chars);
     ?>
@@ -27,15 +34,53 @@ $card = function (array $n, bool $unlocked) {
       <p class="sum"><?= e($n['summary'] ?? '') ?></p>
 
       <?php if ($dims): ?>
+        <?php
+        // 每张卡片最多列 3 个低分维度，按分数从低到高；每个维度最多列 2 条原因。
+        // 有扣分项就报扣分（带扣分数），没有扣分项但分数仍低，则回落到该维度的打分依据。
+        $weak = [];
+        foreach ($dims as $k => $d) {
+            if ($d['score'] === null || (int) $d['score'] >= 70) {
+                continue;
+            }
+            $loss = $d['loss'] ?? [];
+            if ($loss) {
+                usort($loss, fn($a, $b) => (int) $b['points'] <=> (int) $a['points']);
+                $weak[$k] = ['type' => 'loss', 'items' => array_slice($loss, 0, 2), 'score' => (int) $d['score']];
+            } elseif ((string) $d['note'] !== '') {
+                $weak[$k] = ['type' => 'note', 'items' => [['reason' => (string) $d['note'], 'points' => 0]], 'score' => (int) $d['score'], 'base' => $bases[$k] ?? null];
+            }
+        }
+        uasort($weak, fn($a, $b) => $a['score'] <=> $b['score']);
+        $weak = array_slice($weak, 0, 3, true);
+
+        // 扣分明细是后加的字段：早于该功能生成的订单快照里没有 loss。
+        // 不改写历史快照——订单是当时计算的记录，事后改写会破坏可追溯性，所以只做说明。
+        $hasLoss = false;
+        foreach ($dims as $d) {
+            // 看键在不在，而不是看值空不空：新订单没扣分项时 loss 是空数组，仍算有明细
+            if (array_key_exists('loss', $d)) { $hasLoss = true; break; }
+        }
+        ?>
+        <details class="bars-wrap" open>
+          <summary class="bars-toggle">打分明细（<?= count($dims) ?> 项）</summary>
+          <?php if (!$hasLoss): ?>
+            <p class="muted" style="font-size:12px;margin:6px 0 0">该订单生成于扣分明细上线之前，快照里没有逐项扣分记录，下方只显示打分依据。</p>
+          <?php endif; ?>
         <div class="bars">
           <?php foreach ($dims as $k => $d): ?>
             <div class="bar-row" title="<?= e($d['note']) ?>">
-              <span class="bar-name"><?= e($k) ?></span>
+              <span class="bar-name"><?php if (isset($dimDocs[$k])): ?><a href="<?= e(url('zhishi/' . $dimDocs[$k] . '/')) ?>"><?= e($k) ?></a><?php else: ?><?= e($k) ?><?php endif; ?></span>
               <span class="bar-track"><i class="bar-fill" style="width:<?= $d['score'] === null ? 0 : max(0, min(100, (int) $d['score'])) ?>%"></i></span>
               <span class="bar-val"><?= $d['score'] === null ? '—' : (int) $d['score'] ?></span>
             </div>
+            <?php if (isset($weak[$k])): ?>
+              <?php foreach ($weak[$k]['items'] as $l): ?>
+                <p class="bar-why"><span class="bar-why-tag<?= $weak[$k]['type'] === 'loss' ? ' is-loss' : '' ?>"><?= $weak[$k]['type'] === 'loss' ? '扣分' : '依据' ?></span><?= e((string) $l['reason']) ?><?= (int) $l['points'] > 0 ? '（−' . (int) $l['points'] . '）' : '' ?><?php if ($weak[$k]['type'] === 'note' && isset($weak[$k]['base']) && $weak[$k]['base'] !== null): ?>（该项基准分 <?= (int) $weak[$k]['base'] ?>，未触发扣分项）<?php endif; ?></p>
+              <?php endforeach; ?>
+            <?php endif; ?>
           <?php endforeach; ?>
         </div>
+        </details>
       <?php endif; ?>
 
       <?php if (!empty($n['wuge'])): ?>

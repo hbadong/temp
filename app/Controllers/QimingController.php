@@ -8,18 +8,21 @@ final class QimingController
     public const SCENES = [
         'bbqm' => [
             'title' => '宝宝起名',
+            'seo_title' => '宝宝起名_免费宝宝取名_生辰八字五行起名建议',
             'h1'    => '宝宝起名',
             'desc'  => '结合生辰八字与五行喜用，从本地字库中筛选并打分排序，生成可解释的名字方案。',
             'need_name' => false,
         ],
         'bzqm' => [
             'title' => '八字起名',
+            'seo_title' => '八字起名_生辰八字取名_五行喜用补益取名建议',
             'h1'    => '八字起名',
             'desc'  => '以立春换年、节气换月的四柱排盘为基准，优先补益喜用五行。',
             'need_name' => false,
         ],
         'zyqm' => [
             'title' => '周易起名',
+            'seo_title' => '周易起名_易经取名思路_免费周易取名建议',
             'h1'    => '周易起名',
             // 注意：本版未实现卦象推演，文案与实现保持一致，不宣称未实现的能力
             'desc'  => '以《周易》取名的传统思路为参照，在八字喜用基础上兼顾音形义，生成名字方案。',
@@ -27,6 +30,7 @@ final class QimingController
         ],
         'xmpd' => [
             'title' => '姓名测试打分',
+            'seo_title' => '姓名测试打分_免费姓名评分_五格数理与五行分析',
             'h1'    => '姓名测试打分',
             'desc'  => '输入已有姓名与出生信息，按音韵、字义、搭配、独特、五行、五格、生肖、字形八维给出评分与逐项分析。',
             'need_name' => true,
@@ -42,7 +46,9 @@ final class QimingController
         }
         view('qiming/form', [
             'breadcrumb' => ['首页' => '/', self::SCENES[$scene]['h1'] => ''],
-            'title'  => self::SCENES[$scene]['title'] . ' · ' . app('name'),
+            'title'  => (self::SCENES[$scene]['seo_title'] ?? self::SCENES[$scene]['title']) . ' · ' . app('name'),
+            // desc 之前漏传，导致栏目页全都回落成站名 + slogan 的同一句，百度会当作重复描述
+            'desc'   => self::SCENES[$scene]['desc'],
             'scene'  => $scene,
             'meta'   => self::SCENES[$scene],
             'price'  => app('price'),

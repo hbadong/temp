@@ -204,12 +204,27 @@ php bin/gen_seo.php 8 missing 80   # 只补名下还没有名字的姓氏（补�
 #### 6. 上线前必须处理
 
 - [ ] `.env` 中 `QM_DEBUG=0`，`QM_PAY_SIGN_KEY` 换为随机长串
-- [ ] 修改后台默认密码（当前通过重新写入 `qm_admin` 表实现）
+- [ ] 修改后台默认账号密码（登录后进 `/admin/profile/` 修改，或重写 `qm_admin` 表）
 - [ ] 删除或屏蔽 `/pay/mock` 路由（模拟收银台，仅用于演示）
 - [ ] 在 `app/Views/layouts/main.php` 页脚替换 ICP 备案号
 - [ ] 配置 HTTPS，并将 HTTP 301 跳转到 HTTPS
 - [ ] 关闭目录列表（Nginx 默认关闭；Apache 用 `Options -Indexes`）
 - [ ] 禁止外网直接访问 `.env`、`sql/`、`data/` 等目录（本项目已把 Web 根限定在 `public/`）
+
+### 方式 D：Web 安装向导（浏览器里点完即用）
+
+代码已经放到服务器、但还没建库建表时，直接用浏览器完成安装，不必敲命令行。
+
+1. 确认项目根目录对 PHP 进程**可写**（向导要把数据库配置写入 `.env`）。
+2. 访问 `http://<你的域名或IP>/install/`，按四步走：
+   - **环境自检**：检查 PHP 版本、必需扩展（PDO、mbstring、json 等）与目录可写性；标为「可选」的项缺失不影响继续。
+   - **数据库配置**：填写驱动（MySQL / SQLite）、主机、库名、账号密码等，页面会**先按你填的值尝试连接**，连接成功才写入 `.env`。
+   - **管理员账号**：设置后台用户名与密码（用户名 3–32 位字母/数字/下划线，密码 ≥8 位）。
+   - **完成**：自动建表、导入字库/姓氏/诗词/文章种子数据并创建管理员，随后跳转后台登录。
+3. 安装完成后会在 `storage/install.lock` 落锁，再次访问 `/install/` 会被拒绝（如需重装，删除该锁文件）。
+
+向导会**保留 `.env` 中已有的键**，只覆盖本次填写的项；写入采用临时文件 + 重命名，避免写坏配置。
+若你更习惯命令行，用 `php bin/install.php` 即可，效果一致（支持 `--user=` / `--pass=` 指定管理员账号）。
 
 ---
 
@@ -313,14 +328,77 @@ php bin/gen_seo.php 8 missing 80   # 只补名下还没有名字的姓氏（补�
 | 字库管理 | `/admin/chars/` |
 | 文章管理 | `/admin/articles/` |
 | 搜索词分析 | `/admin/keywords/` |
+| 账号设置 | `/admin/profile/` |
+| 系统与升级 | `/admin/system/` |
+
+后台采用 CMS 式**左侧分组导航**（仪表盘 / 内容管理 / 交易中心 / 运营分析 / 系统），顶栏含面包屑、
+当前用户名、账号设置与退出入口；检测到新版本时顶栏会显示升级提示。
+
+订单、字库、文章三个列表页统一使用**卡片式筛选栏 + 分页器**（页码过长时自动省略，保留上一页/下一页与「第 N / M 页」）：订单可按状态/业务/订单号或姓氏筛选，字库可按字/拼音/释义筛选并切换已下架，文章可按标题或 slug、分类、状态筛选。
 
 默认账号在 `bin/install.php` 输出中给出，**登录后请立即修改**。
-修改密码：
+
+**改用户名 / 密码**：登录后进入 `/admin/profile/`（或点顶栏「账号设置」），填写**当前密码**后即可
+修改用户名或密码。改密码要求 ≥8 位、两次输入一致；保存成功后当前会话自动续期，其它已登录会话
+需重新登录。用户名限 `A-Za-z0-9_`，长度 3–32 位。
+
+也可以在命令行直接改（适用于忘记密码时）：
 
 ```bash
 php -r 'echo password_hash("新密码", PASSWORD_DEFAULT), "\n";'
 # 把输出写入 qm_admin.password_hash
 ```
+
+**版本检查与自动升级**：`/admin/system/` 显示当前版本（优先取 Git HEAD，非 Git 部署回落到根目录
+`version.json`）与远端最新提交的对比；侧边栏在检测到新版本时显示提示。检测走 GitHub Commits API，
+结果缓存 6 小时，匿名调用限 60 次/小时；私有仓库或需更高额度时在 `.env` 配 `QM_UPDATE_TOKEN`，
+并可用 `QM_UPDATE_REPO`、`QM_UPDATE_BRANCH` 覆盖默认仓库与分支。
+
+检测到新版本后，页面提供「**立即升级**」按钮，一键完成：
+
+1. 环境校验（`git` 可用、目录是 Git 仓库、已配 `origin`、PHP 可执行命令、目录可写）
+2. 检查工作区是否有未提交改动（默认拒绝，需勾选「强制覆盖」才继续）
+3. 备份 `.env` 到 `storage/backup/`
+4. `git fetch origin <branch>`，再用 `git merge --ff-only` 快进到远端提交
+5. 执行 `php bin/install.php` 迁移表结构与种子数据
+6. 清空版本检查缓存，并写入 `storage/upgrade.log`
+
+代码更新失败会自动 `git reset --hard` 回滚到升级前的提交；整个过程用 `storage/upgrade.lock`
+加锁避免并发升级；每一步的结果都会列在页面上，并在「升级记录」里留档。
+
+自动升级的前置条件不满足时（例如虚拟主机禁用 `exec()`，或用 FTP 上传部署而非 Git），
+按钮不会出现，页面会列出缺失项，此时仍可按给出的命令手动升级。
+
+**百度收录推送**：`/admin/system/` 提供「立即推送」，把 sitemap 里的 URL 主动提交给百度普通收录接口，
+新页面因此不必等自然抓取。命令行可全量推送：
+
+```bash
+php bin/baidu_push.php                  # 推 sitemap 全部 URL（1000 条/批）
+php bin/baidu_push.php --dry-run        # 只统计条数，不请求接口
+php bin/baidu_push.php --limit=500      # 只推最近 500 条
+php bin/baidu_push.php --url=/zi/萱/     # 推单个路径
+```
+
+需要在 `.env` 配置两个变量：
+
+| 变量 | 说明 |
+| --- | --- |
+| `QM_BASE_URL` | 站点地址，**必须**与百度搜索资源平台验证过的站点完全一致，否则接口会判 `not_same_site` |
+| `QM_BAIDU_TOKEN` | 普通收录 → API 提交 里的 token |
+
+单次上限 1000 条，配额按站点下发（接口返回 `remain`），用尽后自动停止。
+
+**蜘蛛抓取友好性**：几项与抓取预算相关的约定，改路由时不要破坏：
+
+- 内容型栏目统一带尾斜杠，`/qiming/baobao` 会 301 到 `/qiming/baobao/`；新增栏目要加进
+  `canonical_sections()`（`app/helpers.php`），否则同一页面会存在两个可访问地址，
+  蜘蛛的抓取预算会花在重复内容上。
+- 深分页（第 6 页起）输出 `noindex,follow`：不再单独收录，但保留链接跟随；sitemap 不含分页 URL，
+  不会出现「sitemap 里提交了 noindex 页」的矛盾。
+- 带参数的筛选页用 canonical 指回主列表页，不单独收录。
+- 不存在的路径返回真 404，不是 200 + 软 404。
+- 页面服务端渲染，正文不依赖 JS；配了 `QM_BAIDU_TOKEN` 与公网 `QM_BASE_URL` 时，页面底部会输出
+  百度自动推送脚本，访客每次访问都会把当前 URL 提交给抓取队列（本地地址与临时隧道域名不输出）。
 
 ---
 
@@ -475,10 +553,14 @@ title/description/导语、面包屑、可见问答与互链区块，并由 site
 | 数据 | 切分维度 | 分面数 |
 | --- | --- | --- |
 | 汉字 | 五行 / 部首 / 康熙笔画 / 结构 / 拼音首字母 | 5 + 36 + 21 + 5 + 22 |
-| 汉字 | 字义（语义域）/ 意象 / 气质 / 性别 / 年代 / 网红字 | 15 + 3 + 3 + 3 + 3 + 1 |
+| 汉字 | 字义（语义域）/ 意象 / 气质 / 性别 / 年代（古典·近年流行·上一代） | 15 + 3 + 3 + 3 + 3 |
 | 名字 | 姓氏 / 性别 / 五行 / 生肖 / 标签 | 127 + 3 + 5 + 12 + 31 |
 | 名字 | 出生年份（含性别子页） | 12 + 24 |
 | 商业命名 | 行业 / 尼斯分类 / 英文名首字母 | 16 + 45 + 26 |
+
+> 「年代」是字库里的单一字段（`era`），取值为 `classic` / `modern` / `dated`。
+> 早先另有一个 `is_trendy` 二值字段表示「是否网红字」，但它完全由 `era` 派生（`era=modern` ⇔ `is_trendy=1`），
+> 同一份信息存两份会导致两处判定漂移，已合并为 `era` 一个字段。后台的字编辑页也用「年代感」三态下拉维护。
 
 **每个分面值都必须有真实数据支撑**。加一个分面常量很容易，但取值查不到字就会切出空页——
 引擎测试里有一条断言专门遍历各分面的全部取值，逐个核对字库中是否有字命中。
@@ -731,6 +813,11 @@ L4  标签聚合        /tag/草木字/   /tag/字号用字/
 
 知识文章的正文来自 `data/articles.json`（22 篇），`bin/install.php` 在建表后读取它写入 `qm_article`：
 
+22 篇按主题分 4 类（`mingli` 命理基础 4 篇、`shuli` 数理与笔画 5 篇、`yongzi` 用字避坑 6 篇、
+`shicao` 音形义与实操 7 篇），前台入口是 `/zhishi/` 顶部的分类导航与 `/zhishi/c/{key}/` 分类页，
+分类页也进 sitemap。分类定义在 `ArticleController::CATEGORIES`，新增分类只需改文章的 `category`
+字段（取值为该数组的键），模板不用动。
+
 - **首次安装**：文章不存在时插入（含正文）。
 - **内容更新**：库中已存在的文章**不会自动改正文**——改完 `articles.json` 要加 `--refresh-articles` 重跑，
   才会刷新 title / category / summary / content（不动 `views`、`created_at`、`status`）：
@@ -807,7 +894,7 @@ python3 scripts/crawl_check.py   # 抓 sitemap 全部 URL（保留 query），�
 php bin/gen_seo.php        # 生成名字页，末尾顺带重建 sitemap
 php bin/build_data.php     # 重建字库/诗词，同上
 php bin/install.php        # 安装，同上
-php bin/gen_sitemap.php    # 只刷新 sitemap（改了生成逻辑或换了 QM_BASE_URL 时用）
+php bin/gen_sitemap.php --base-url=https://你的域名    # 只刷新 sitemap（改了生成逻辑或换了 QM_BASE_URL 时用）
 ```
 
 **预生成要求配置 `QM_BASE_URL`。** 没配时 CLI 下没有 `HTTP_HOST`，写出来的会是一整份
@@ -919,10 +1006,14 @@ php tests/e2e_test.php http://127.0.0.1:8080
 # 或直接测已部署的线上站点
 php tests/e2e_test.php http://127.0.0.1
 php tests/e2e_test.php https://你的域名
+
+# 安装向导端到端测试（需先清空 .env 与 storage/install.lock 以便走完四步）
+QM_BASE=http://127.0.0.1:8080 python3 tests/e2e_install_test.py
 ```
 
 部署后建议跑一遍端到端测试，它会覆盖首页、四个业务栏目、起名提交、结果页、支付与解锁、
-SEO 页面、sitemap、后台登录等 47 个检查点。
+SEO 页面、sitemap、后台登录等检查点；`tests/e2e_install_test.py` 单独覆盖安装四步流程、
+安装锁与安装后登录。
 
 ---
 
@@ -955,7 +1046,8 @@ php bin/build_data.php && php bin/install.php && php bin/gen_seo.php 10
 
 ## 十二、已知限制与免责
 
-- 排盘支持 1900 年以后；出生地仅作记录，**未做真太阳时校正**，按北京时间排盘。
+- 排盘支持 1900 年以后；填写出生地经度后按**真太阳时**校正时柱（经度时差 + 均时差），
+  未填经度则按北京时间排盘，结果页会标明是否做了校正。
 - 日主强弱为简化模型，非专业命理结论；生肖宜忌、81 数理、五格剖象均属民俗文化参考。
 - 字库为种子数据（813 个常用取名用字、127 条姓氏、95 条诗词出处），覆盖常见起名场景；
   字库已扩充到 813 字，`gen_seo.php` 覆盖全部 127 个姓氏后内容页量会显著上升。
@@ -965,3 +1057,7 @@ php bin/build_data.php && php bin/install.php && php bin/gen_seo.php 10
   取名字时应优先看「搭配」明细，而不是只看总分。
 - 诗词出处只输出已校对库中确实含该字的条目；用字未收录时在结果中明确标注，不以估算值代替。
 - 未内置验证码与频率限制，公开上线前建议在 `/api/qiming` 前加一层限流（Nginx `limit_req` 或应用层计数）。
+- 自动升级**只备份 `.env`，不备份数据库**。库较大时导出耗时且可能拖垮站点，升级前请自行
+  备份数据库；代码可回滚，已执行的表结构迁移不会回滚。
+- 自动升级要求服务器有 `git` 命令、目录本身是 Git 克隆且 PHP 未被 `disable_functions` 禁用 `exec()`；
+  不满足时只能按页面给出的命令手动升级。私有仓库需预先配好凭据（Token 或 SSH Key）。

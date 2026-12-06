@@ -5,6 +5,8 @@
 <?php
   $qs = array_filter(['status' => $f['status'] ?? '', 'scene' => $f['scene'] ?? '', 'kw' => $f['kw'] ?? ''], fn($v) => $v !== '');
 ?>
+<div class="card">
+  <div class="card-body">
 <form class="filter-bar" method="get" action="<?= e(url('admin/orders/')) ?>">
   <select name="status">
     <option value="">全部状态</option>
@@ -22,6 +24,8 @@
   <a class="btn" href="<?= e(url('admin/orders/export' . ($qs ? '?' . http_build_query($qs) : ''))) ?>">导出 CSV</a>
   <span class="muted">共 <?= (int) $total ?> 条</span>
 </form>
+  </div>
+</div>
 <form class="filter-bar" method="post" action="<?= e(url('admin/orders/cleanup')) ?>">
   <?= csrf_field() ?>
   <span class="muted">清理未支付订单：删除</span>
@@ -66,9 +70,4 @@
     <?php if (!$rows): ?><tr><td colspan="12" class="muted">暂无订单</td></tr><?php endif; ?>
   </table>
 </div>
-<div class="pager">
-  <?php for ($i = 1; $i <= $pages; $i++): ?>
-    <?php if ($i === $page): ?><span class="cur"><?= $i ?></span>
-    <?php else: ?><a href="<?= e(url('admin/orders/?' . http_build_query($qs + ['p' => $i]))) ?>"><?= $i ?></a><?php endif; ?>
-  <?php endfor; ?>
-</div>
+<?= pager_html($page, $pages, 'admin/orders/', $qs) ?>
