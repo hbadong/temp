@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241c18">
+<meta name="format-detection" content="telephone=no">
+<title>起名网_宝宝起名_八字起名_姓名测试打分_免费取名</title>
+<meta name="description" content="按生辰八字与五行喜用生成可解释的名字方案，并提供姓名测试打分、汉字五行笔画查询、诗词出处与重名查询。每项结果都给出评分明细与算法口径，可自行核验。">
+<meta name="keywords" content="起名,宝宝起名,八字起名,姓名测试,五行取名,五格数理,名字打分">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="起名网">
+<meta property="og:title" content="起名网_宝宝起名_八字起名_姓名测试打分_免费取名">
+<meta property="og:description" content="按生辰八字与五行喜用生成可解释的名字方案，并提供姓名测试打分、汉字五行笔画查询、诗词出处与重名查询。每项结果都给出评分明细与算法口径，可自行核验。">
+
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="#">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"起名网","url":"/","potentialAction":{"@type":"SearchAction","target":"/search/?k={search_term_string}","query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"Organization","name":"起名网","url":"/"}]</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="site-nav">
+      <span></span>
+    </button>
+    <a class="logo" href="home.html">
+      <span class="logo-mark">名</span>
+      <span class="logo-text">起名网<em>只为一个好名字</em></span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+              <a href="#">宝宝起名</a>
+              <a href="#">八字起名</a>
+              <a href="#">周易起名</a>
+              <a href="#">姓名测试</a>
+              <a href="mingzi.html">名字大全</a>
+              <a href="zidian.html">汉字大全</a>
+              <a href="#">诗词起名</a>
+              <a href="#">重名查询</a>
+              <a href="zhishi.html">起名知识</a>
+            <form class="nav-search" action="/search/" method="get" role="search">
+        <label class="sr-only" for="nav-k">搜索汉字或释义</label>
+        <input type="search" id="nav-k" name="k" placeholder="查字 / 拼音 / 释义" value="">
+        <button type="submit">搜索</button>
+      </form>
+    </nav>
+    <form class="header-search" action="/search/" method="get" role="search">
+      <label class="sr-only" for="hd-k">搜索汉字或释义</label>
+      <input type="search" id="hd-k" name="k" placeholder="查字 / 拼音 / 释义" value="">
+      <button type="submit">搜索</button>
+    </form>
+  </div>
+</header>
+<div class="nav-scrim" id="nav-scrim" hidden></div>
+
+<main class="wrap main">
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="hero-top">
+      <span class="eyebrow">节气排盘 · 五行喜用 · 康熙笔画</span>
+      <span class="seal-badge">起名</span>
+    </div>
+    <h1>用规则算得清的名字<br>才讲得清好在哪</h1>
+    <p>八字排盘按立春换年、节气换月推四柱，五行喜用按十神配比估算，
+       候选字取自本地字库并逐字给出康熙笔画与五行依据。</p>
+    <ul class="hero-points">
+      <li>八维打分，逐项可查</li>
+      <li>诗词出处溯源</li>
+      <li>免注册、不收手机号</li>
+      <li>算法口径与数据来源全部公开</li>
+    </ul>
+  </div>
+
+  <div class="hero-panel">
+    <div class="scene-tabs" role="tablist" aria-label="选择起名方式">
+              <button type="button" role="tab" class="scene-tab active"
+                data-scene="bbqm" aria-selected="true">宝宝起名</button>
+              <button type="button" role="tab" class="scene-tab"
+                data-scene="bzqm" aria-selected="false">八字起名</button>
+              <button type="button" role="tab" class="scene-tab"
+                data-scene="zyqm" aria-selected="false">周易起名</button>
+              <button type="button" role="tab" class="scene-tab"
+                data-scene="xmpd" aria-selected="false">姓名测试</button>
+          </div>
+
+    <form id="qiming-form" class="hero-form" action="/api/qiming" method="post">
+      <input type="hidden" name="_csrf" value="fd87c25a5a236f009359a2aa5b63b928">      <input type="hidden" name="scene" id="hf-scene" value="bbqm">
+      <input type="hidden" name="name_length" value="2">
+
+      <div class="hf-row">
+        <div class="hf-field">
+          <label class="hf-label" for="hf-surname">姓氏</label>
+          <input id="hf-surname" type="text" name="surname" maxlength="4"
+                 value="" placeholder="如 李" required>
+        </div>
+        <div style="width:86px;flex-shrink:0">
+          <label class="hf-label" for="hf-sex">性别</label>
+          <select id="hf-sex" name="sex">
+            <option value="1">男</option>
+            <option value="0">女</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hf-row hf-only-test" hidden>
+        <div class="hf-field">
+          <label class="hf-label" for="hf-given">待测名字</label>
+          <input id="hf-given" type="text" name="given_name" maxlength="4" placeholder="如 子涵">
+        </div>
+      </div>
+
+      <div class="hf-row">
+        <div class="hf-field">
+          <label class="hf-label">出生日期（公历）</label>
+          <div class="date3" data-birth-date data-target="hf-date">
+  <select data-role="year" id="hf-year" aria-label="出生年份" required>
+    <option value="">年</option>
+          <option value="2026">2026 年</option>
+          <option value="2025">2025 年</option>
+          <option value="2024">2024 年</option>
+          <option value="2023">2023 年</option>
+          <option value="2022">2022 年</option>
+          <option value="2021">2021 年</option>
+          <option value="2020">2020 年</option>
+          <option value="2019">2019 年</option>
+          <option value="2018">2018 年</option>
+          <option value="2017">2017 年</option>
+          <option value="2016">2016 年</option>
+          <option value="2015">2015 年</option>
+          <option value="2014">2014 年</option>
+          <option value="2013">2013 年</option>
+          <option value="2012">2012 年</option>
+          <option value="2011">2011 年</option>
+          <option value="2010">2010 年</option>
+          <option value="2009">2009 年</option>
+          <option value="2008">2008 年</option>
+          <option value="2007">2007 年</option>
+          <option value="2006">2006 年</option>
+          <option value="2005">2005 年</option>
+          <option value="2004">2004 年</option>
+          <option value="2003">2003 年</option>
+          <option value="2002">2002 年</option>
+          <option value="2001">2001 年</option>
+          <option value="2000">2000 年</option>
+          <option value="1999">1999 年</option>
+          <option value="1998">1998 年</option>
+          <option value="1997">1997 年</option>
+          <option value="1996">1996 年</option>
+          <option value="1995">1995 年</option>
+          <option value="1994">1994 年</option>
+          <option value="1993">1993 年</option>
+          <option value="1992">1992 年</option>
+          <option value="1991">1991 年</option>
+          <option value="1990">1990 年</option>
+          <option value="1989">1989 年</option>
+          <option value="1988">1988 年</option>
+          <option value="1987">1987 年</option>
+          <option value="1986">1986 年</option>
+          <option value="1985">1985 年</option>
+          <option value="1984">1984 年</option>
+          <option value="1983">1983 年</option>
+          <option value="1982">1982 年</option>
+          <option value="1981">1981 年</option>
+          <option value="1980">1980 年</option>
+          <option value="1979">1979 年</option>
+          <option value="1978">1978 年</option>
+          <option value="1977">1977 年</option>
+          <option value="1976">1976 年</option>
+          <option value="1975">1975 年</option>
+          <option value="1974">1974 年</option>
+          <option value="1973">1973 年</option>
+          <option value="1972">1972 年</option>
+          <option value="1971">1971 年</option>
+          <option value="1970">1970 年</option>
+          <option value="1969">1969 年</option>
+          <option value="1968">1968 年</option>
+          <option value="1967">1967 年</option>
+          <option value="1966">1966 年</option>
+          <option value="1965">1965 年</option>
+          <option value="1964">1964 年</option>
+          <option value="1963">1963 年</option>
+          <option value="1962">1962 年</option>
+          <option value="1961">1961 年</option>
+          <option value="1960">1960 年</option>
+          <option value="1959">1959 年</option>
+          <option value="1958">1958 年</option>
+          <option value="1957">1957 年</option>
+          <option value="1956">1956 年</option>
+          <option value="1955">1955 年</option>
+          <option value="1954">1954 年</option>
+          <option value="1953">1953 年</option>
+          <option value="1952">1952 年</option>
+          <option value="1951">1951 年</option>
+          <option value="1950">1950 年</option>
+          <option value="1949">1949 年</option>
+          <option value="1948">1948 年</option>
+          <option value="1947">1947 年</option>
+          <option value="1946">1946 年</option>
+          <option value="1945">1945 年</option>
+          <option value="1944">1944 年</option>
+          <option value="1943">1943 年</option>
+          <option value="1942">1942 年</option>
+          <option value="1941">1941 年</option>
+          <option value="1940">1940 年</option>
+          <option value="1939">1939 年</option>
+          <option value="1938">1938 年</option>
+          <option value="1937">1937 年</option>
+          <option value="1936">1936 年</option>
+          <option value="1935">1935 年</option>
+          <option value="1934">1934 年</option>
+          <option value="1933">1933 年</option>
+          <option value="1932">1932 年</option>
+          <option value="1931">1931 年</option>
+          <option value="1930">1930 年</option>
+          <option value="1929">1929 年</option>
+          <option value="1928">1928 年</option>
+          <option value="1927">1927 年</option>
+          <option value="1926">1926 年</option>
+          <option value="1925">1925 年</option>
+          <option value="1924">1924 年</option>
+          <option value="1923">1923 年</option>
+          <option value="1922">1922 年</option>
+          <option value="1921">1921 年</option>
+          <option value="1920">1920 年</option>
+          <option value="1919">1919 年</option>
+          <option value="1918">1918 年</option>
+          <option value="1917">1917 年</option>
+          <option value="1916">1916 年</option>
+          <option value="1915">1915 年</option>
+          <option value="1914">1914 年</option>
+          <option value="1913">1913 年</option>
+          <option value="1912">1912 年</option>
+          <option value="1911">1911 年</option>
+          <option value="1910">1910 年</option>
+          <option value="1909">1909 年</option>
+          <option value="1908">1908 年</option>
+          <option value="1907">1907 年</option>
+          <option value="1906">1906 年</option>
+          <option value="1905">1905 年</option>
+          <option value="1904">1904 年</option>
+          <option value="1903">1903 年</option>
+          <option value="1902">1902 年</option>
+          <option value="1901">1901 年</option>
+          <option value="1900">1900 年</option>
+      </select>
+  <select data-role="month" id="hf-month" aria-label="出生月份" required>
+    <option value="">月</option>
+          <option value="1">1 月</option>
+          <option value="2">2 月</option>
+          <option value="3">3 月</option>
+          <option value="4">4 月</option>
+          <option value="5">5 月</option>
+          <option value="6">6 月</option>
+          <option value="7">7 月</option>
+          <option value="8">8 月</option>
+          <option value="9">9 月</option>
+          <option value="10">10 月</option>
+          <option value="11">11 月</option>
+          <option value="12">12 月</option>
+      </select>
+  <select data-role="day" id="hf-day" aria-label="出生日期" required>
+    <option value="">日</option>
+          <option value="1">1 日</option>
+          <option value="2">2 日</option>
+          <option value="3">3 日</option>
+          <option value="4">4 日</option>
+          <option value="5">5 日</option>
+          <option value="6">6 日</option>
+          <option value="7">7 日</option>
+          <option value="8">8 日</option>
+          <option value="9">9 日</option>
+          <option value="10">10 日</option>
+          <option value="11">11 日</option>
+          <option value="12">12 日</option>
+          <option value="13">13 日</option>
+          <option value="14">14 日</option>
+          <option value="15">15 日</option>
+          <option value="16">16 日</option>
+          <option value="17">17 日</option>
+          <option value="18">18 日</option>
+          <option value="19">19 日</option>
+          <option value="20">20 日</option>
+          <option value="21">21 日</option>
+          <option value="22">22 日</option>
+          <option value="23">23 日</option>
+          <option value="24">24 日</option>
+          <option value="25">25 日</option>
+          <option value="26">26 日</option>
+          <option value="27">27 日</option>
+          <option value="28">28 日</option>
+          <option value="29">29 日</option>
+          <option value="30">30 日</option>
+          <option value="31">31 日</option>
+      </select>
+</div>
+<input type="hidden" name="birth_date" id="hf-date" value="">
+        </div>
+      </div>
+
+      <div class="hf-row">
+        <div class="hf-field">
+          <label class="hf-label" for="hf-hour">出生时辰</label>
+          <select id="hf-hour" name="birth_hour" required>
+            <option value="">请选择</option>
+                          <option value="0">00:00–00:59 子时</option>
+                          <option value="1">01:00–02:59 丑时</option>
+                          <option value="3">03:00–04:59 寅时</option>
+                          <option value="5">05:00–06:59 卯时</option>
+                          <option value="7">07:00–08:59 辰时</option>
+                          <option value="9">09:00–10:59 巳时</option>
+                          <option value="11">11:00–12:59 午时</option>
+                          <option value="13">13:00–14:59 未时</option>
+                          <option value="15">15:00–16:59 申时</option>
+                          <option value="17">17:00–18:59 酉时</option>
+                          <option value="19">19:00–20:59 戌时</option>
+                          <option value="21">21:00–22:59 亥时</option>
+                      </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-gold btn-block" id="hf-submit">立即起名</button>
+      <p id="form-tip" class="hf-err"></p>
+      <p class="hf-tip">免费看 4 组方案 · 解锁全部 ¥9.90</p>
+    </form>
+  </div>
+</section>
+
+<section class="card almanac-card">
+  <div class="almanac">
+    <div class="alm-row">
+      <div class="alm-item">
+        <b>十月廿九</b>
+        <span>农历 丙午年</span>
+      </div>
+      <div class="alm-item">
+        <b>乙卯</b>
+        <span>今日干支</span>
+      </div>
+      <div class="alm-item">
+        <b>马</b>
+        <span>生肖</span>
+      </div>
+      <div class="alm-item">
+        <b>平日</b>
+        <span>建除十二神</span>
+      </div>
+      <div class="alm-item">
+        <b>大雪 → 冬至</b>
+        <span>节气</span>
+      </div>
+    </div>
+
+    <div class="alm-detail">
+      <span><i>冲煞</i><b>冲鸡（酉）</b></span>
+      <span><i>喜神方位</i><b>乾（西北）</b></span>
+      <span><i>日主</i><b>乙（木）</b></span>
+      <span><i>建除含义</i><b>平常安稳、无大起伏</b></span>
+              <span><i>当日吉时</i><b>未 / 戌 / 亥时</b></span>
+          </div>
+
+    <p class="alm-note">
+      字库已收录 <b>813</b> 个起名字、<b>127</b> 个姓氏、
+      <b>95</b> 条诗词出处、<b>9743</b> 个名字解析页；
+      黄历与排盘共用同一套算法引擎。
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">壹</span>
+    <h2>起名服务</h2>
+  </div>
+  <div class="grid grid-4">
+          <a class="entry-card" href="#">
+        <span class="ico">宝</span>
+        <h3>宝宝起名</h3>
+        <p>按生辰八字与喜用五行筛选用字，免费看 4 组完整方案</p>
+        <span class="go">立即使用 →</span>
+      </a>
+          <a class="entry-card" href="#">
+        <span class="ico">八</span>
+        <h3>八字起名</h3>
+        <p>先排四柱，再按日主强弱确定喜用神，缺什么补什么</p>
+        <span class="go">立即使用 →</span>
+      </a>
+          <a class="entry-card" href="#">
+        <span class="ico">易</span>
+        <h3>周易起名</h3>
+        <p>以《周易》取名的传统思路为参照，兼顾音形义</p>
+        <span class="go">立即使用 →</span>
+      </a>
+          <a class="entry-card" href="#">
+        <span class="ico">测</span>
+        <h3>姓名测试</h3>
+        <p>八维打分模型，逐项给出评分依据</p>
+        <span class="go">立即使用 →</span>
+      </a>
+      </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">贰</span>
+    <h2>热门推荐</h2>
+    <a class="more" href="#">查字库 →</a>
+  </div>
+  <div class="grid grid-2 hot-grid">
+    <div class="card">
+      <div class="card-head"><h3>热门姓氏起名</h3><span class="muted" style="font-size:12px">点击直达表单</span></div>
+      <div class="card-body">
+        <div class="surname-grid">
+                      <a href="#">王</a>
+                      <a href="xingshi-li.html">李</a>
+                      <a href="#">张</a>
+                      <a href="#">刘</a>
+                      <a href="#">陈</a>
+                      <a href="#">杨</a>
+                      <a href="#">黄</a>
+                      <a href="#">赵</a>
+                      <a href="#">吴</a>
+                      <a href="#">周</a>
+                      <a href="#">徐</a>
+                      <a href="#">孙</a>
+                      <a href="#">马</a>
+                      <a href="#">朱</a>
+                      <a href="#">胡</a>
+                      <a href="#">郭</a>
+                      <a href="#">何</a>
+                      <a href="#">林</a>
+                      <a href="#">罗</a>
+                      <a href="#">郑</a>
+                      <a href="#">梁</a>
+                      <a href="#">谢</a>
+                      <a href="#">宋</a>
+                      <a href="#">唐</a>
+                  </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>高分好名参考</h3><span class="muted" style="font-size:12px">按模型评分排序</span></div>
+      <div class="card-body">
+        <div class="hotname-list">
+                      <a class="hotname" href="#">
+              <b>慕容婉如</b>
+              <span class="hn-py">wǎn rú</span>
+              <span class="hn-wx">火火</span>
+              <span class="hn-score">92分</span>
+            </a>
+                      <a class="hotname" href="#">
+              <b>丁照峰</b>
+              <span class="hn-py">zhào fēng</span>
+              <span class="hn-wx">火土</span>
+              <span class="hn-score">90分</span>
+            </a>
+                      <a class="hotname" href="#">
+              <b>丁笠清</b>
+              <span class="hn-py">lì qīng</span>
+              <span class="hn-wx">木水</span>
+              <span class="hn-score">90分</span>
+            </a>
+                      <a class="hotname" href="#">
+              <b>丁碧姝</b>
+              <span class="hn-py">bì shū</span>
+              <span class="hn-wx">土火</span>
+              <span class="hn-score">90分</span>
+            </a>
+                      <a class="hotname" href="#">
+              <b>丁碧恬</b>
+              <span class="hn-py">bì tián</span>
+              <span class="hn-wx">土火</span>
+              <span class="hn-score">90分</span>
+            </a>
+                      <a class="hotname" href="#">
+              <b>丁月秋</b>
+              <span class="hn-py">yuè qiū</span>
+              <span class="hn-wx">水木</span>
+              <span class="hn-score">90分</span>
+            </a>
+                  </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">叁</span>
+    <h2>解锁方案</h2>
+  </div>
+  <div class="grid grid-2 price-grid">
+    <div class="price-card">
+      <div class="pc-head">免费试用</div>
+      <div class="pc-price"><em>¥0</em></div>
+      <ul class="pc-list">
+        <li>4 组完整名字方案</li>
+        <li>四柱排盘与五行分布</li>
+        <li>免注册、不限次数</li>
+      </ul>
+      <a class="btn btn-outline btn-block" href="#">免费试算</a>
+    </div>
+    <div class="price-card featured">
+      <div class="pc-head">全部解锁</div>
+      <div class="pc-price"><em>¥9.90</em><small>单次订单</small></div>
+      <ul class="pc-list">
+        <li>全部候选方案与排序依据</li>
+        <li>八维打分明细（音韵 / 字义 / 搭配 / 独特 / 五行 / 五格 / 生肖 / 字形）</li>
+        <li>每个字的康熙笔画与五行归属</li>
+        <li>诗词出处与寓意解析</li>
+      </ul>
+      <a class="btn btn-gold btn-block" href="#">开始起名</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">肆</span>
+    <h2>名字是怎么算出来的</h2>
+  </div>
+  <div class="card">
+    <div class="model-grid">
+              <div class="model-item">
+          <b>四柱排盘</b>
+          <p>年柱以立春换年，月柱按太阳黄经每 30° 换月，日柱由儒略日推算，时柱按五鼠遁。</p>
+        </div>
+              <div class="model-item">
+          <b>五行喜用</b>
+          <p>统计四柱天干地支的五行分布与十神关系，估算日主强弱，得出喜用与忌讳。</p>
+        </div>
+              <div class="model-item">
+          <b>康熙笔画</b>
+          <p>以康熙字典笔画为准，简体字按部首规则修正（如 艹+3、氵+1、钅+3）。</p>
+        </div>
+              <div class="model-item">
+          <b>五格数理</b>
+          <p>按天格、人格、地格、外格、总格计算，超过 80 的数按减 80 规则归一。</p>
+        </div>
+              <div class="model-item">
+          <b>音韵搭配</b>
+          <p>校验声母韵母的重复与拗口组合，避免同音叠字与不良谐音。</p>
+        </div>
+              <div class="model-item">
+          <b>诗词出处</b>
+          <p>从本地诗词库中检索候选字的出处，给出典籍来源与释义。</p>
+        </div>
+          </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">伍</span>
+    <h2>依据与边界</h2>
+    <a class="more" href="about.html">方法与数据 →</a>
+  </div>
+  <div class="card">
+    <div class="model-grid">
+              <div class="model-item">
+          <b>数据来源可查</b>
+          <p>字音取自 Unicode Unihan 数据库，简体笔画取自 cnchar 开源字库，两个源都做过逐字比对；诗词出处逐句校对后录入，不收录无法核实的条目。</p>
+        </div>
+              <div class="model-item">
+          <b>算法口径固定</b>
+          <p>排盘按立春换年、太阳黄经每 30° 换月、儒略日推日柱；节气用 Meeus 太阳视黄经公式，不依赖任何外部历法库。</p>
+        </div>
+              <div class="model-item">
+          <b>结果可复现</b>
+          <p>同一组输入永远得到同一组结果；八维评分权重逐项公开，每个名字的用字依据在结果页展开。</p>
+        </div>
+              <div class="model-item">
+          <b>两类分数分开</b>
+          <p>文化分（音韵·字义·搭配·独特·字形）你可以自己判断；命理分（五行·五格·生肖）属民俗参考。两者不混成一个数字。</p>
+        </div>
+          </div>
+    <p class="muted" style="margin-top:12px">完整的算法口径、数据来源与能力边界，见 <a href="about.html">关于本站 · 方法与数据</a>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">陆</span>
+    <h2>起名常用字</h2>
+    <a class="more" href="#">全部字库 →</a>
+  </div>
+  <div class="chips">
+          <a class="char-chip" href="#">
+        <b>坤</b>
+        <span>kūn</span>
+        <span>土</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>江</b>
+        <span>jiāng</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>源</b>
+        <span>yuán</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>苗</b>
+        <span>miáo</span>
+        <span>木</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>笠</b>
+        <span>lì</span>
+        <span>木</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>暄</b>
+        <span>xuān</span>
+        <span>火</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>境</b>
+        <span>jìng</span>
+        <span>土</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>皎</b>
+        <span>jiǎo</span>
+        <span>金</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>蔻</b>
+        <span>kòu</span>
+        <span>木</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>桦</b>
+        <span>huà</span>
+        <span>木</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>朔</b>
+        <span>shuò</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>雷</b>
+        <span>léi</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>畹</b>
+        <span>wǎn</span>
+        <span>土</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>澜</b>
+        <span>lán</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>宵</b>
+        <span>xiāo</span>
+        <span>土</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>姒</b>
+        <span>sì</span>
+        <span>火</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>嵊</b>
+        <span>shèng</span>
+        <span>土</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>纾</b>
+        <span>shū</span>
+        <span>木</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>畦</b>
+        <span>qí</span>
+        <span>土</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>霪</b>
+        <span>yín</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>泽</b>
+        <span>zé</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>溏</b>
+        <span>táng</span>
+        <span>水</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>舱</b>
+        <span>cāng</span>
+        <span>木</span>
+      </a>
+          <a class="char-chip" href="#">
+        <b>羯</b>
+        <span>jié</span>
+        <span>土</span>
+      </a>
+      </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">柒</span>
+    <h2>起名知识</h2>
+    <a class="more" href="zhishi.html">全部文章 →</a>
+  </div>
+  <div class="grid grid-2">
+          <a class="entry-card" href="#">
+        <h3>姓和名连读拗口，多半是声母撞了</h3>
+        <p>音韵评分里，相邻字声母相同扣 6 分、韵母相同扣 5 分、声调相同扣 4 分。三个扣分项里，声母撞车是最容易被忽略、也最容易改掉的一个。</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3>独体字只有 14 个：心、月、雨为什么很少做名字的中间字</h3>
+        <p>站内字库 813 个字里，独体字只有 14 个，品字结构 5 个，包围结构仅 1 个。结构分布直接决定名字写出来好不好看，也决定哪个位置适合放哪类字。</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3>上一代用字为什么显旧：芬、桂、秀、霞、淑、兰、娟</h3>
+        <p>年代感不是字本身旧，而是它集中出现在某一代人的名字里。站内字库把 7 个字标为「偏上一代」，这 7 个字该怎么看。</p>
+      </a>
+          <a class="entry-card" href="article-gaopin.html">
+        <h3>字库里被标为高频的 26 个字，替代字怎么找</h3>
+        <p>站内字库把 26 个字标为近年高频用字，占全部 813 字的 3.2%。避开它们不必放弃五行与意象——同一部首、同一笔画里还有大量没被用滥的选择。</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3>笔画数到底按什么算</h3>
+        <p>起名取数应统一使用同一套笔画口径，混用简体与康熙笔画会导致五格数理互相矛盾。</p>
+      </a>
+      </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">捌</span>
+    <h2>分类索引</h2>
+  </div>
+  <div class="entry-grid">
+          <a class="entry-card" href="zidian.html">
+        <h3 style="margin-bottom:2px">汉字大全</h3>
+        <p class="muted">按五行 / 部首 / 笔画 / 拼音 / 结构五种维度查起名用字</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">用字聚合索引</h3>
+        <p class="muted">全部收录字按拼音首字母铺开，一页检索</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">标签聚合</h3>
+        <p class="muted">按语义域、气质与名字标签交叉索引字与名字</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">小名乳名</h3>
+        <p class="muted">叠字、小X、阿X三种构词方式，只求叫起来顺口</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">网名</h3>
+        <p class="muted">修饰字加意象字，求辨识度不求寓意</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">游戏名</h3>
+        <p class="muted">刚健意象双字与「单字+后缀」结构</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">宠物名</h3>
+        <p class="muted">叠字与轻盈意象双字</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">英文名</h3>
+        <p class="muted">8822 个英文名，按首字母与性别筛选</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">拼音署名</h3>
+        <p class="muted">护照、机票、签证、论文署名的四种写法</p>
+      </a>
+          <a class="entry-card" href="gongsi.html">
+        <h3 style="margin-bottom:2px">公司起名</h3>
+        <p class="muted">字号+行业词+组织形式，按 16 个行业分面</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">店铺起名</h3>
+        <p class="muted">字号+业态后缀，按 16 个行业分面</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">品牌起名</h3>
+        <p class="muted">两字字号，取字限定在大气语义域</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">商标起名</h3>
+        <p class="muted">尼斯分类 45 个类别 + 显著性规则</p>
+      </a>
+          <a class="entry-card" href="xingshi.html">
+        <h3 style="margin-bottom:2px">姓氏大全</h3>
+        <p class="muted">姓氏笔画、拼音与源流，直达该姓高分名字</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">诗词起名</h3>
+        <p class="muted">诗经、楚辞、唐诗、宋词等逐句核验的起名出处</p>
+      </a>
+          <a class="entry-card" href="shengxiao.html">
+        <h3 style="margin-bottom:2px">生肖起名</h3>
+        <p class="muted">十二生肖宜用字根与忌用字根，附对应部首用字</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">五行起名</h3>
+        <p class="muted">金木水火土用字分类与补五行的判断方法</p>
+      </a>
+          <a class="entry-card" href="#">
+        <h3 style="margin-bottom:2px">名字排行榜</h3>
+        <p class="muted">按综合、性别、五行维度的高分名字榜单</p>
+      </a>
+      </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="sec-num">玖</span>
+    <h2>常见问题</h2>
+  </div>
+  <div class="faq">
+          <details class="faq-item" open>
+        <summary>起名结果是怎么生成的？</summary>
+        <div class="faq-body"><p>由本站内置的字库与规则算法计算得出：先排四柱定五行喜用，再从字库中筛选符合喜用、笔画、音韵要求的字，按八维模型（音韵、字义、搭配、独特、五行、五格、生肖、字形）打分排序。其中「搭配」维度专门判断两字语义域是否相承、气质与性别倾向是否一致，用来避免机器拼字常见的「语义不搭」。全过程在服务器本地完成，不调用任何外部接口。</p></div>
+      </details>
+          <details class="faq-item">
+        <summary>同一个出生信息，每次结果都一样吗？</summary>
+        <div class="faq-body"><p>一样。排盘与打分都是确定性计算，同一组输入会得到同一组结果。候选字在满足条件时会有随机挑选，但打分与排序规则固定。</p></div>
+      </details>
+          <details class="faq-item">
+        <summary>免费能看多少？</summary>
+        <div class="faq-body"><p>免注册即可看到 4 组完整方案，包含名字、拼音、五行、总分与简评。解锁后可查看全部候选方案以及八维打分明细、康熙笔画、诗词出处等完整依据。</p></div>
+      </details>
+          <details class="faq-item">
+        <summary>八字排盘的口径是什么？</summary>
+        <div class="faq-body"><p>年柱以立春换年，月柱按太阳黄经每 30° 换月，日柱由儒略日推算（子时换日默认 23:00），时柱按五鼠遁推算。这是常见的四柱排盘口径之一，不同流派在换日时点上可能略有差异。</p></div>
+      </details>
+          <details class="faq-item">
+        <summary>结果能当作命理结论吗？</summary>
+        <div class="faq-body"><p>不能。本站结果属民俗文化参考，五行喜用为简化模型估算，不构成命理结论、人生预测或任何决策依据。</p></div>
+      </details>
+          <details class="faq-item">
+        <summary>你们的数据是从哪来的？</summary>
+        <div class="faq-body"><p>字库的字音取自 Unicode Unihan 数据库，简体笔画取自 cnchar 开源字库，两个源都拿原字库逐字比对过，谁在哪个字段上更准是有数据支撑的；诗词出处逐句校对后录入，英文名与宠物名来自公开词表。完整的来源、校验情况与授权说明见「关于本站 · 方法与数据」。</p></div>
+      </details>
+          <details class="faq-item">
+        <summary>怎么判断结果靠不靠谱？</summary>
+        <div class="faq-body"><p>分两类看。文化分（音韵·字义·搭配·独特·字形）是可自行判断的——念着顺不顺、字义正不正向、字形匀不匀称，你自己就能验证；命理分（五行·五格·生肖）属传统民俗框架，不是科学结论。本站把两类分数分开列，不混成一个数字，所有口径与权重都在「关于本站」页公开，可对照复核。</p></div>
+      </details>
+      </div>
+</section>
+
+<section class="section" id="quanzhan-suoyin">
+  <div class="section-head">
+    <span class="sec-num">拾</span></span>
+    <h2>全站索引</h2>
+    <span class="muted" style="font-size:12px">按层级铺开，可直接进入任一层</span>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>姓氏索引</h3><span class="muted" style="font-size:12px">127 个姓氏</span></div>
+    <div class="chips">
+              <a class="tag" href="#">唐<span class="muted">táng</span></a>
+              <a class="tag" href="#">夏<span class="muted">xià</span></a>
+              <a class="tag" href="#">孙<span class="muted">sūn</span></a>
+              <a class="tag" href="#">徐<span class="muted">xú</span></a>
+              <a class="tag" href="#">秦<span class="muted">qín</span></a>
+              <a class="tag" href="#">袁<span class="muted">yuán</span></a>
+              <a class="tag" href="#">马<span class="muted">mǎ</span></a>
+              <a class="tag" href="#">高<span class="muted">gāo</span></a>
+              <a class="tag" href="#">夏侯<span class="muted">xiàhóu</span></a>
+              <a class="tag" href="#">崔<span class="muted">cuī</span></a>
+              <a class="tag" href="#">常<span class="muted">cháng</span></a>
+              <a class="tag" href="#">康<span class="muted">kāng</span></a>
+              <a class="tag" href="#">张<span class="muted">zhāng</span></a>
+              <a class="tag" href="#">曹<span class="muted">cáo</span></a>
+              <a class="tag" href="#">梁<span class="muted">liáng</span></a>
+              <a class="tag" href="#">范<span class="muted">fàn</span></a>
+              <a class="tag" href="#">许<span class="muted">xǔ</span></a>
+              <a class="tag" href="#">傅<span class="muted">fù</span></a>
+              <a class="tag" href="#">冯<span class="muted">féng</span></a>
+              <a class="tag" href="#">彭<span class="muted">péng</span></a>
+              <a class="tag" href="#">曾<span class="muted">zēng</span></a>
+              <a class="tag" href="#">程<span class="muted">chéng</span></a>
+              <a class="tag" href="#">覃<span class="muted">qín</span></a>
+              <a class="tag" href="#">贺<span class="muted">hè</span></a>
+              <a class="tag" href="#">邵<span class="muted">shào</span></a>
+              <a class="tag" href="#">闵<span class="muted">mǐn</span></a>
+              <a class="tag" href="#">阮<span class="muted">ruǎn</span></a>
+              <a class="tag" href="#">黄<span class="muted">huáng</span></a>
+              <a class="tag" href="#">庄<span class="muted">zhuāng</span></a>
+              <a class="tag" href="#">杨<span class="muted">yáng</span></a>
+              <a class="tag" href="#">汤<span class="muted">tāng</span></a>
+              <a class="tag" href="#">莫<span class="muted">mò</span></a>
+              <a class="tag" href="#">贾<span class="muted">jiǎ</span></a>
+              <a class="tag" href="#">雷<span class="muted">léi</span></a>
+              <a class="tag" href="#">慕容<span class="muted">mùróng</span></a>
+              <a class="tag" href="#">华<span class="muted">huà</span></a>
+              <a class="tag" href="#">廖<span class="muted">liào</span></a>
+              <a class="tag" href="#">熊<span class="muted">xióng</span></a>
+              <a class="tag" href="#">赵<span class="muted">zhào</span></a>
+              <a class="tag" href="#">郝<span class="muted">hǎo</span></a>
+              <a class="tag" href="#">齐<span class="muted">qí</span></a>
+              <a class="tag" href="#">端木<span class="muted">duānmù</span></a>
+              <a class="tag" href="#">万<span class="muted">wàn</span></a>
+              <a class="tag" href="#">刘<span class="muted">liú</span></a>
+              <a class="tag" href="#">叶<span class="muted">yè</span></a>
+              <a class="tag" href="#">欧<span class="muted">ōu</span></a>
+              <a class="tag" href="#">董<span class="muted">dǒng</span></a>
+              <a class="tag" href="#">郭<span class="muted">guō</span></a>
+              <a class="tag" href="#">黎<span class="muted">lí</span></a>
+              <a class="tag" href="#">欧阳<span class="muted">ōuyáng</span></a>
+              <a class="tag" href="#">卢<span class="muted">lú</span></a>
+              <a class="tag" href="#">钱<span class="muted">qián</span></a>
+              <a class="tag" href="#">陆<span class="muted">lù</span></a>
+              <a class="tag" href="#">陈<span class="muted">chén</span></a>
+              <a class="tag" href="#">陶<span class="muted">táo</span></a>
+              <a class="tag" href="#">鲍<span class="muted">bào</span></a>
+              <a class="tag" href="#">龙<span class="muted">lóng</span></a>
+              <a class="tag" href="#">独孤<span class="muted">dúgū</span></a>
+              <a class="tag" href="#">蒋<span class="muted">jiǎng</span></a>
+              <a class="tag" href="#">蔡<span class="muted">cài</span></a>
+              <a class="tag" href="#">谢<span class="muted">xiè</span></a>
+              <a class="tag" href="#">邹<span class="muted">zōu</span></a>
+              <a class="tag" href="#">钟<span class="muted">zhōng</span></a>
+              <a class="tag" href="#">韩<span class="muted">hán</span></a>
+              <a class="tag" href="#">戴<span class="muted">dài</span></a>
+              <a class="tag" href="#">萧<span class="muted">xiāo</span></a>
+              <a class="tag" href="#">魏<span class="muted">wèi</span></a>
+              <a class="tag" href="#">庞<span class="muted">páng</span></a>
+              <a class="tag" href="#">薛<span class="muted">xuē</span></a>
+              <a class="tag" href="#">谭<span class="muted">tán</span></a>
+              <a class="tag" href="#">邓<span class="muted">dèng</span></a>
+              <a class="tag" href="#">郑<span class="muted">zhèng</span></a>
+              <a class="tag" href="#">丁<span class="muted">dīng</span></a>
+              <a class="tag" href="#">卜<span class="muted">bǔ</span></a>
+              <a class="tag" href="#">严<span class="muted">yán</span></a>
+              <a class="tag" href="#">罗<span class="muted">luó</span></a>
+              <a class="tag" href="#">顾<span class="muted">gù</span></a>
+              <a class="tag" href="#">苏<span class="muted">sū</span></a>
+              <a class="tag" href="#">龚<span class="muted">gōng</span></a>
+              <a class="tag" href="#">于<span class="muted">yú</span></a>
+              <a class="tag" href="#">上官<span class="muted">shàngguān</span></a>
+              <a class="tag" href="#">孔<span class="muted">kǒng</span></a>
+              <a class="tag" href="#">尹<span class="muted">yǐn</span></a>
+              <a class="tag" href="#">方<span class="muted">fāng</span></a>
+              <a class="tag" href="#">毛<span class="muted">máo</span></a>
+              <a class="tag" href="#">王<span class="muted">wáng</span></a>
+              <a class="tag" href="#">公孙<span class="muted">gōngsūn</span></a>
+              <a class="tag" href="#">史<span class="muted">shǐ</span></a>
+              <a class="tag" href="#">田<span class="muted">tián</span></a>
+              <a class="tag" href="#">白<span class="muted">bái</span></a>
+              <a class="tag" href="#">石<span class="muted">shí</span></a>
+              <a class="tag" href="#">司徒<span class="muted">sītú</span></a>
+              <a class="tag" href="#">司马<span class="muted">sīmǎ</span></a>
+              <a class="tag" href="#">申屠<span class="muted">shēntú</span></a>
+              <a class="tag" href="#">令狐<span class="muted">línghú</span></a>
+              <a class="tag" href="#">任<span class="muted">rén</span></a>
+              <a class="tag" href="#">向<span class="muted">xiàng</span></a>
+              <a class="tag" href="#">朱<span class="muted">zhū</span></a>
+              <a class="tag" href="#">宇文<span class="muted">yǔwén</span></a>
+              <a class="tag" href="#">百里<span class="muted">bǎilǐ</span></a>
+              <a class="tag" href="#">西门<span class="muted">xīmén</span></a>
+              <a class="tag" href="#">何<span class="muted">hé</span></a>
+              <a class="tag" href="#">余<span class="muted">yú</span></a>
+              <a class="tag" href="#">吕<span class="muted">lǚ</span></a>
+              <a class="tag" href="#">吴<span class="muted">wú</span></a>
+              <a class="tag" href="#">宋<span class="muted">sòng</span></a>
+              <a class="tag" href="xingshi-li.html">李<span class="muted">lǐ</span></a>
+              <a class="tag" href="#">杜<span class="muted">dù</span></a>
+              <a class="tag" href="#">江<span class="muted">jiāng</span></a>
+              <a class="tag" href="#">周<span class="muted">zhōu</span></a>
+              <a class="tag" href="#">孟<span class="muted">mèng</span></a>
+              <a class="tag" href="#">林<span class="muted">lín</span></a>
+              <a class="tag" href="#">武<span class="muted">wǔ</span></a>
+              <a class="tag" href="#">汪<span class="muted">wāng</span></a>
+              <a class="tag" href="#">沈<span class="muted">shěn</span></a>
+              <a class="tag" href="#">金<span class="muted">jīn</span></a>
+              <a class="tag" href="#">长孙<span class="muted">zhǎngsūn</span></a>
+              <a class="tag" href="#">东方<span class="muted">dōngfāng</span></a>
+              <a class="tag" href="#">呼延<span class="muted">hūyán</span></a>
+              <a class="tag" href="#">侯<span class="muted">hóu</span></a>
+              <a class="tag" href="#">姚<span class="muted">yáo</span></a>
+              <a class="tag" href="#">姜<span class="muted">jiāng</span></a>
+              <a class="tag" href="#">段<span class="muted">duàn</span></a>
+              <a class="tag" href="#">胡<span class="muted">hú</span></a>
+              <a class="tag" href="#">韦<span class="muted">wéi</span></a>
+              <a class="tag" href="#">南宫<span class="muted">nángōng</span></a>
+              <a class="tag" href="#">皇甫<span class="muted">huángfǔ</span></a>
+          </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>分面索引</h3><span class="muted" style="font-size:12px">按维度直接进入分面页</span></div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">五行用字</p>
+      <div class="chips">
+                  <a class="tag" href="#">金行</a>
+                  <a class="tag" href="#">木行</a>
+                  <a class="tag" href="#">水行</a>
+                  <a class="tag" href="#">火行</a>
+                  <a class="tag" href="#">土行</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">字义分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">草木字</a>
+                  <a class="tag" href="#">天象字</a>
+                  <a class="tag" href="#">水文字</a>
+                  <a class="tag" href="#">山石字</a>
+                  <a class="tag" href="#">玉石字</a>
+                  <a class="tag" href="#">金器字</a>
+                  <a class="tag" href="#">织物字</a>
+                  <a class="tag" href="#">舟车字</a>
+                  <a class="tag" href="#">才学字</a>
+                  <a class="tag" href="#">德行字</a>
+                  <a class="tag" href="#">姿容字</a>
+                  <a class="tag" href="#">宫室字</a>
+                  <a class="tag" href="#">人伦字</a>
+                  <a class="tag" href="#">器物字</a>
+                  <a class="tag" href="#">时令字</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">意象分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">自然</a>
+                  <a class="tag" href="#">品格</a>
+                  <a class="tag" href="#">器物</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">气质分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">柔字</a>
+                  <a class="tag" href="#">刚字</a>
+                  <a class="tag" href="#">中字</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">性别分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">男孩用字</a>
+                  <a class="tag" href="#">女孩用字</a>
+                  <a class="tag" href="#">男女通用字</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">年代分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">经典常用</a>
+                  <a class="tag" href="#">当代流行</a>
+                  <a class="tag" href="#">上一代高频</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">其他字典分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">网红字</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">字形结构</p>
+      <div class="chips">
+                  <a class="tag" href="#">左右结构</a>
+                  <a class="tag" href="#">上下结构</a>
+                  <a class="tag" href="#">独体结构</a>
+                  <a class="tag" href="#">品字结构</a>
+                  <a class="tag" href="#">包围结构</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">生肖分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">属鼠</a>
+                  <a class="tag" href="#">属牛</a>
+                  <a class="tag" href="#">属虎</a>
+                  <a class="tag" href="#">属兔</a>
+                  <a class="tag" href="shengxiao-long.html">属龙</a>
+                  <a class="tag" href="#">属蛇</a>
+                  <a class="tag" href="#">属马</a>
+                  <a class="tag" href="#">属羊</a>
+                  <a class="tag" href="#">属猴</a>
+                  <a class="tag" href="#">属鸡</a>
+                  <a class="tag" href="#">属狗</a>
+                  <a class="tag" href="#">属猪</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">年份分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">2024年</a>
+                  <a class="tag" href="#">2025年</a>
+                  <a class="tag" href="nianfen-2026.html">2026年</a>
+                  <a class="tag" href="#">2027年</a>
+                  <a class="tag" href="#">2028年</a>
+                  <a class="tag" href="#">2029年</a>
+                  <a class="tag" href="#">2030年</a>
+                  <a class="tag" href="#">2031年</a>
+                  <a class="tag" href="#">2032年</a>
+                  <a class="tag" href="#">2033年</a>
+                  <a class="tag" href="#">2034年</a>
+                  <a class="tag" href="#">2035年</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">诗词分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">诗经</a>
+                  <a class="tag" href="#">楚辞</a>
+                  <a class="tag" href="#">唐诗</a>
+                  <a class="tag" href="#">宋词</a>
+                  <a class="tag" href="#">诸子百家</a>
+                  <a class="tag" href="#">乐府古诗</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">商标类别</p>
+      <div class="chips">
+                  <a class="tag" href="#">1类</a>
+                  <a class="tag" href="#">2类</a>
+                  <a class="tag" href="#">3类</a>
+                  <a class="tag" href="#">4类</a>
+                  <a class="tag" href="#">5类</a>
+                  <a class="tag" href="#">6类</a>
+                  <a class="tag" href="#">7类</a>
+                  <a class="tag" href="#">8类</a>
+                  <a class="tag" href="#">9类</a>
+                  <a class="tag" href="#">10类</a>
+                  <a class="tag" href="#">11类</a>
+                  <a class="tag" href="#">12类</a>
+                  <a class="tag" href="#">13类</a>
+                  <a class="tag" href="#">14类</a>
+                  <a class="tag" href="#">15类</a>
+                  <a class="tag" href="#">16类</a>
+                  <a class="tag" href="#">17类</a>
+                  <a class="tag" href="#">18类</a>
+                  <a class="tag" href="#">19类</a>
+                  <a class="tag" href="#">20类</a>
+                  <a class="tag" href="#">21类</a>
+                  <a class="tag" href="#">22类</a>
+                  <a class="tag" href="#">23类</a>
+                  <a class="tag" href="#">24类</a>
+                  <a class="tag" href="#">25类</a>
+                  <a class="tag" href="#">26类</a>
+                  <a class="tag" href="#">27类</a>
+                  <a class="tag" href="#">28类</a>
+                  <a class="tag" href="#">29类</a>
+                  <a class="tag" href="#">30类</a>
+                  <a class="tag" href="#">31类</a>
+                  <a class="tag" href="#">32类</a>
+                  <a class="tag" href="#">33类</a>
+                  <a class="tag" href="#">34类</a>
+                  <a class="tag" href="#">35类</a>
+                  <a class="tag" href="#">36类</a>
+                  <a class="tag" href="#">37类</a>
+                  <a class="tag" href="#">38类</a>
+                  <a class="tag" href="#">39类</a>
+                  <a class="tag" href="#">40类</a>
+                  <a class="tag" href="#">41类</a>
+                  <a class="tag" href="#">42类</a>
+                  <a class="tag" href="#">43类</a>
+                  <a class="tag" href="#">44类</a>
+                  <a class="tag" href="#">45类</a>
+              </div>
+          <p class="muted" style="margin:10px 0 4px;font-size:13px">标签分面</p>
+      <div class="chips">
+                  <a class="tag" href="#">时令字</a>
+                  <a class="tag" href="#">天象字</a>
+                  <a class="tag" href="#">水文字</a>
+                  <a class="tag" href="#">草木字</a>
+                  <a class="tag" href="#">山石字</a>
+                  <a class="tag" href="#">德行字</a>
+                  <a class="tag" href="#">才学字</a>
+                  <a class="tag" href="#">宫室字</a>
+                  <a class="tag" href="#">姿容字</a>
+                  <a class="tag" href="#">人伦字</a>
+                  <a class="tag" href="#">玉石字</a>
+                  <a class="tag" href="#">金器字</a>
+                  <a class="tag" href="#">织物字</a>
+                  <a class="tag" href="#">舟车字</a>
+                  <a class="tag" href="#">柔美字</a>
+                  <a class="tag" href="#">刚健字</a>
+                  <a class="tag" href="#">小名用字</a>
+                  <a class="tag" href="#">字号用字</a>
+                  <a class="tag" href="#">宠物名用字</a>
+                  <a class="tag" href="#">木属性</a>
+                  <a class="tag" href="#">水属性</a>
+                  <a class="tag" href="#">五格大吉</a>
+                  <a class="tag" href="#">五行补益</a>
+                  <a class="tag" href="#">寓意隽永</a>
+                  <a class="tag" href="#">火属性</a>
+                  <a class="tag" href="#">土属性</a>
+                  <a class="tag" href="#">金属性</a>
+                  <a class="tag" href="#">撞名概率低</a>
+                  <a class="tag" href="#">音律顺口</a>
+                  <a class="tag" href="#">意象相承</a>
+                  <a class="tag" href="#">合生肖</a>
+              </div>
+      </div>
+
+  <div class="card">
+    <div class="card-head"><h3>汉字索引</h3><span class="muted" style="font-size:12px">高频 80 字 · <a href="#">全部 813 字 →</a></span></div>
+    <div class="chips">
+              <a class="tag" href="#">宇<span class="muted">土</span></a>
+              <a class="tag" href="#">安<span class="muted">土</span></a>
+              <a class="tag" href="#">妍<span class="muted">火</span></a>
+              <a class="tag" href="#">汐<span class="muted">水</span></a>
+              <a class="tag" href="#">怡<span class="muted">火</span></a>
+              <a class="tag" href="#">沐<span class="muted">水</span></a>
+              <a class="tag" href="#">玥<span class="muted">土</span></a>
+              <a class="tag" href="#">泽<span class="muted">水</span></a>
+              <a class="tag" href="#">宸<span class="muted">土</span></a>
+              <a class="tag" href="#">桐<span class="muted">木</span></a>
+              <a class="tag" href="#">芮<span class="muted">木</span></a>
+              <a class="tag" href="#">芷<span class="muted">木</span></a>
+              <a class="tag" href="#">晨<span class="muted">火</span></a>
+              <a class="tag" href="#">梓<span class="muted">木</span></a>
+              <a class="tag" href="#">浩<span class="muted">水</span></a>
+              <a class="tag" href="#">若<span class="muted">木</span></a>
+              <a class="tag" href="#">婷<span class="muted">火</span></a>
+              <a class="tag" href="#">涵<span class="muted">水</span></a>
+              <a class="tag" href="#">琳<span class="muted">土</span></a>
+              <a class="tag" href="#">瑞<span class="muted">土</span></a>
+              <a class="tag" href="#">嘉<span class="muted">金</span></a>
+              <a class="tag" href="#">熙<span class="muted">火</span></a>
+              <a class="tag" href="#">瑶<span class="muted">土</span></a>
+              <a class="tag" href="#">睿<span class="muted">火</span></a>
+              <a class="tag" href="#">萌<span class="muted">木</span></a>
+              <a class="tag" href="zi-xuan.html">萱<span class="muted">木</span></a>
+              <a class="tag" href="#">子<span class="muted">水</span></a>
+              <a class="tag" href="#">心<span class="muted">火</span></a>
+              <a class="tag" href="#">月<span class="muted">水</span></a>
+              <a class="tag" href="#">白<span class="muted">金</span></a>
+              <a class="tag" href="#">刚<span class="muted">金</span></a>
+              <a class="tag" href="#">竹<span class="muted">木</span></a>
+              <a class="tag" href="#">阳<span class="muted">土</span></a>
+              <a class="tag" href="#">丽<span class="muted">火</span></a>
+              <a class="tag" href="#">宏<span class="muted">土</span></a>
+              <a class="tag" href="#">志<span class="muted">火</span></a>
+              <a class="tag" href="#">秀<span class="muted">木</span></a>
+              <a class="tag" href="#">兰<span class="muted">木</span></a>
+              <a class="tag" href="#">和<span class="muted">金</span></a>
+              <a class="tag" href="#">明<span class="muted">火</span></a>
+              <a class="tag" href="#">松<span class="muted">木</span></a>
+              <a class="tag" href="#">林<span class="muted">木</span></a>
+              <a class="tag" href="#">金<span class="muted">金</span></a>
+              <a class="tag" href="#">雨<span class="muted">水</span></a>
+              <a class="tag" href="#">勇<span class="muted">金</span></a>
+              <a class="tag" href="#">华<span class="muted">木</span></a>
+              <a class="tag" href="#">星<span class="muted">火</span></a>
+              <a class="tag" href="#">柏<span class="muted">木</span></a>
+              <a class="tag" href="#">波<span class="muted">水</span></a>
+              <a class="tag" href="#">美<span class="muted">土</span></a>
+              <a class="tag" href="#">哲<span class="muted">金</span></a>
+              <a class="tag" href="#">家<span class="muted">土</span></a>
+              <a class="tag" href="#">峰<span class="muted">土</span></a>
+              <a class="tag" href="#">洋<span class="muted">水</span></a>
+              <a class="tag" href="#">航<span class="muted">木</span></a>
+              <a class="tag" href="#">芳<span class="muted">木</span></a>
+              <a class="tag" href="#">敏<span class="muted">金</span></a>
+              <a class="tag" href="#">梅<span class="muted">木</span></a>
+              <a class="tag" href="#">梦<span class="muted">木</span></a>
+              <a class="tag" href="#">海<span class="muted">水</span></a>
+              <a class="tag" href="#">涛<span class="muted">水</span></a>
+              <a class="tag" href="#">英<span class="muted">木</span></a>
+              <a class="tag" href="#">雪<span class="muted">水</span></a>
+              <a class="tag" href="#">善<span class="muted">土</span></a>
+              <a class="tag" href="#">森<span class="muted">木</span></a>
+              <a class="tag" href="#">清<span class="muted">水</span></a>
+              <a class="tag" href="#">然<span class="muted">火</span></a>
+              <a class="tag" href="#">雅<span class="muted">水</span></a>
+              <a class="tag" href="#">鹏<span class="muted">水</span></a>
+              <a class="tag" href="#">源<span class="muted">水</span></a>
+              <a class="tag" href="#">静<span class="muted">火</span></a>
+              <a class="tag" href="#">磊<span class="muted">土</span></a>
+              <a class="tag" href="#">禾<span class="muted">木</span></a>
+              <a class="tag" href="#">立<span class="muted">火</span></a>
+              <a class="tag" href="#">如<span class="muted">火</span></a>
+              <a class="tag" href="#">帆<span class="muted">木</span></a>
+              <a class="tag" href="#">旭<span class="muted">火</span></a>
+              <a class="tag" href="#">妙<span class="muted">火</span></a>
+              <a class="tag" href="#">妤<span class="muted">火</span></a>
+              <a class="tag" href="#">岐<span class="muted">土</span></a>
+          </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>高分名字索引</h3><span class="muted" style="font-size:12px">按综合评分排序</span></div>
+    <div class="chips">
+              <a class="tag" href="#">慕容婉如<span class="muted">92</span></a>
+              <a class="tag" href="#">丁照峰<span class="muted">90</span></a>
+              <a class="tag" href="#">丁笠清<span class="muted">90</span></a>
+              <a class="tag" href="#">丁碧姝<span class="muted">90</span></a>
+              <a class="tag" href="#">丁碧恬<span class="muted">90</span></a>
+              <a class="tag" href="#">丁月秋<span class="muted">90</span></a>
+              <a class="tag" href="#">万峰志<span class="muted">90</span></a>
+              <a class="tag" href="#">万明岱<span class="muted">90</span></a>
+              <a class="tag" href="#">万明岸<span class="muted">90</span></a>
+              <a class="tag" href="#">万星瑾<span class="muted">90</span></a>
+              <a class="tag" href="#">万怡岸<span class="muted">90</span></a>
+              <a class="tag" href="#">万弦雨<span class="muted">90</span></a>
+              <a class="tag" href="#">严照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">严照翔<span class="muted">90</span></a>
+              <a class="tag" href="#">严照琳<span class="muted">90</span></a>
+              <a class="tag" href="#">于子弘<span class="muted">90</span></a>
+              <a class="tag" href="#">于洛弘<span class="muted">90</span></a>
+              <a class="tag" href="#">于洛笛<span class="muted">90</span></a>
+              <a class="tag" href="#">于善如<span class="muted">90</span></a>
+              <a class="tag" href="#">任景瑜<span class="muted">90</span></a>
+              <a class="tag" href="#">任景群<span class="muted">90</span></a>
+              <a class="tag" href="#">任智瑜<span class="muted">90</span></a>
+              <a class="tag" href="#">任洛弘<span class="muted">90</span></a>
+              <a class="tag" href="#">任海竹<span class="muted">90</span></a>
+              <a class="tag" href="#">任笠江<span class="muted">90</span></a>
+              <a class="tag" href="#">任笠源<span class="muted">90</span></a>
+              <a class="tag" href="#">任浩竹<span class="muted">90</span></a>
+              <a class="tag" href="#">任善如<span class="muted">90</span></a>
+              <a class="tag" href="#">任惠瑜<span class="muted">90</span></a>
+              <a class="tag" href="#">任洛弦<span class="muted">90</span></a>
+              <a class="tag" href="#">任素沅<span class="muted">90</span></a>
+              <a class="tag" href="#">何岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">何岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">何洛竹<span class="muted">90</span></a>
+              <a class="tag" href="#">何笠江<span class="muted">90</span></a>
+              <a class="tag" href="#">何笠源<span class="muted">90</span></a>
+              <a class="tag" href="#">何雨秋<span class="muted">90</span></a>
+              <a class="tag" href="#">何岸姝<span class="muted">90</span></a>
+              <a class="tag" href="#">何岸恬<span class="muted">90</span></a>
+              <a class="tag" href="#">何洛弦<span class="muted">90</span></a>
+              <a class="tag" href="#">何素沅<span class="muted">90</span></a>
+              <a class="tag" href="#">何雨弦<span class="muted">90</span></a>
+              <a class="tag" href="#">余岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">余岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">余洛竹<span class="muted">90</span></a>
+              <a class="tag" href="#">余海竹<span class="muted">90</span></a>
+              <a class="tag" href="#">余笠江<span class="muted">90</span></a>
+              <a class="tag" href="#">余笠源<span class="muted">90</span></a>
+              <a class="tag" href="#">余浩竹<span class="muted">90</span></a>
+              <a class="tag" href="#">余岸姝<span class="muted">90</span></a>
+              <a class="tag" href="#">余岸恬<span class="muted">90</span></a>
+              <a class="tag" href="#">余洛弦<span class="muted">90</span></a>
+              <a class="tag" href="#">侯岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">侯岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">侯景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">侯智翔<span class="muted">90</span></a>
+              <a class="tag" href="#">侯策清<span class="muted">90</span></a>
+              <a class="tag" href="#">侯善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">侯岸怡<span class="muted">90</span></a>
+              <a class="tag" href="#">侯景琳<span class="muted">90</span></a>
+              <a class="tag" href="#">侯紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">侯雨弦<span class="muted">90</span></a>
+              <a class="tag" href="#">傅群景<span class="muted">90</span></a>
+              <a class="tag" href="#">傅群智<span class="muted">90</span></a>
+              <a class="tag" href="#">傅翔照<span class="muted">90</span></a>
+              <a class="tag" href="#">傅清笠<span class="muted">90</span></a>
+              <a class="tag" href="#">傅笛洛<span class="muted">90</span></a>
+              <a class="tag" href="#">傅恬善<span class="muted">90</span></a>
+              <a class="tag" href="#">傅恬碧<span class="muted">90</span></a>
+              <a class="tag" href="#">傅琳照<span class="muted">90</span></a>
+              <a class="tag" href="#">傅秋月<span class="muted">90</span></a>
+              <a class="tag" href="#">冯景瑜<span class="muted">90</span></a>
+              <a class="tag" href="#">冯景群<span class="muted">90</span></a>
+              <a class="tag" href="#">冯智瑜<span class="muted">90</span></a>
+              <a class="tag" href="#">冯笠清<span class="muted">90</span></a>
+              <a class="tag" href="#">冯笠源<span class="muted">90</span></a>
+              <a class="tag" href="#">冯善恬<span class="muted">90</span></a>
+              <a class="tag" href="#">冯惠瑜<span class="muted">90</span></a>
+              <a class="tag" href="#">冯照琳<span class="muted">90</span></a>
+              <a class="tag" href="#">冯月秋<span class="muted">90</span></a>
+              <a class="tag" href="#">刘岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">刘岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">刘子弘<span class="muted">90</span></a>
+              <a class="tag" href="#">刘岸怡<span class="muted">90</span></a>
+              <a class="tag" href="#">刘素沅<span class="muted">90</span></a>
+              <a class="tag" href="#">刘雨弦<span class="muted">90</span></a>
+              <a class="tag" href="#">华峰照<span class="muted">90</span></a>
+              <a class="tag" href="#">华姝碧<span class="muted">90</span></a>
+              <a class="tag" href="#">华恬善<span class="muted">90</span></a>
+              <a class="tag" href="#">华恬碧<span class="muted">90</span></a>
+              <a class="tag" href="#">卜笛洛<span class="muted">90</span></a>
+              <a class="tag" href="#">卜恬善<span class="muted">90</span></a>
+              <a class="tag" href="#">卜恬碧<span class="muted">90</span></a>
+              <a class="tag" href="#">卜秋月<span class="muted">90</span></a>
+              <a class="tag" href="#">卢照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">史明岱<span class="muted">90</span></a>
+              <a class="tag" href="#">史明岸<span class="muted">90</span></a>
+              <a class="tag" href="#">史弦雨<span class="muted">90</span></a>
+              <a class="tag" href="#">叶峰志<span class="muted">90</span></a>
+              <a class="tag" href="#">叶明岱<span class="muted">90</span></a>
+              <a class="tag" href="#">叶明岸<span class="muted">90</span></a>
+              <a class="tag" href="#">叶星瑾<span class="muted">90</span></a>
+              <a class="tag" href="#">叶弦雨<span class="muted">90</span></a>
+              <a class="tag" href="#">向峰志<span class="muted">90</span></a>
+              <a class="tag" href="#">向峰照<span class="muted">90</span></a>
+              <a class="tag" href="#">向秋雨<span class="muted">90</span></a>
+              <a class="tag" href="#">向姝岸<span class="muted">90</span></a>
+              <a class="tag" href="#">向姝碧<span class="muted">90</span></a>
+              <a class="tag" href="#">向恬岸<span class="muted">90</span></a>
+              <a class="tag" href="#">向琳照<span class="muted">90</span></a>
+              <a class="tag" href="#">吕峰志<span class="muted">90</span></a>
+              <a class="tag" href="#">吕明岱<span class="muted">90</span></a>
+              <a class="tag" href="#">吕明岸<span class="muted">90</span></a>
+              <a class="tag" href="#">吕星瑾<span class="muted">90</span></a>
+              <a class="tag" href="#">吕秋雨<span class="muted">90</span></a>
+              <a class="tag" href="#">吕姝岸<span class="muted">90</span></a>
+              <a class="tag" href="#">吕恬岸<span class="muted">90</span></a>
+              <a class="tag" href="#">吕弦洛<span class="muted">90</span></a>
+              <a class="tag" href="#">吕弦雨<span class="muted">90</span></a>
+              <a class="tag" href="#">吕沅素<span class="muted">90</span></a>
+              <a class="tag" href="#">吴岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">吴岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">吴洛竹<span class="muted">90</span></a>
+              <a class="tag" href="#">吴海竹<span class="muted">90</span></a>
+              <a class="tag" href="#">吴笠江<span class="muted">90</span></a>
+              <a class="tag" href="#">吴笠源<span class="muted">90</span></a>
+              <a class="tag" href="#">吴浩竹<span class="muted">90</span></a>
+              <a class="tag" href="#">吴岸姝<span class="muted">90</span></a>
+              <a class="tag" href="#">吴岸恬<span class="muted">90</span></a>
+              <a class="tag" href="#">吴洛弦<span class="muted">90</span></a>
+              <a class="tag" href="#">周洛弘<span class="muted">90</span></a>
+              <a class="tag" href="#">周洛竹<span class="muted">90</span></a>
+              <a class="tag" href="#">唐照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">唐照峰<span class="muted">90</span></a>
+              <a class="tag" href="#">唐笠清<span class="muted">90</span></a>
+              <a class="tag" href="#">唐碧姝<span class="muted">90</span></a>
+              <a class="tag" href="#">唐碧恬<span class="muted">90</span></a>
+              <a class="tag" href="#">唐照琳<span class="muted">90</span></a>
+              <a class="tag" href="#">夏瑜景<span class="muted">90</span></a>
+              <a class="tag" href="#">夏瑜智<span class="muted">90</span></a>
+              <a class="tag" href="#">夏群景<span class="muted">90</span></a>
+              <a class="tag" href="#">夏源笠<span class="muted">90</span></a>
+              <a class="tag" href="#">夏笛洛<span class="muted">90</span></a>
+              <a class="tag" href="#">夏瑜惠<span class="muted">90</span></a>
+              <a class="tag" href="#">姚岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">姚岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">姚景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">姚智翔<span class="muted">90</span></a>
+              <a class="tag" href="#">姚策清<span class="muted">90</span></a>
+              <a class="tag" href="#">姚善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">姚岸怡<span class="muted">90</span></a>
+              <a class="tag" href="#">姚惠琳<span class="muted">90</span></a>
+              <a class="tag" href="#">姚景琳<span class="muted">90</span></a>
+              <a class="tag" href="#">姚紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">姜岱明<span class="muted">90</span></a>
+              <a class="tag" href="#">姜岸明<span class="muted">90</span></a>
+              <a class="tag" href="#">姜智翔<span class="muted">90</span></a>
+              <a class="tag" href="#">姜策清<span class="muted">90</span></a>
+              <a class="tag" href="#">姜善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">姜岸怡<span class="muted">90</span></a>
+              <a class="tag" href="#">姜惠琳<span class="muted">90</span></a>
+              <a class="tag" href="#">姜紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">姜雨弦<span class="muted">90</span></a>
+              <a class="tag" href="#">孔瑜景<span class="muted">90</span></a>
+              <a class="tag" href="#">孔瑜智<span class="muted">90</span></a>
+              <a class="tag" href="#">孔群景<span class="muted">90</span></a>
+              <a class="tag" href="#">孔源笠<span class="muted">90</span></a>
+              <a class="tag" href="#">孔恬善<span class="muted">90</span></a>
+              <a class="tag" href="#">孔瑜惠<span class="muted">90</span></a>
+              <a class="tag" href="#">孔琳照<span class="muted">90</span></a>
+              <a class="tag" href="#">孔秋月<span class="muted">90</span></a>
+              <a class="tag" href="#">孙照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">孙照峰<span class="muted">90</span></a>
+              <a class="tag" href="#">孙笠清<span class="muted">90</span></a>
+              <a class="tag" href="#">孙碧姝<span class="muted">90</span></a>
+              <a class="tag" href="#">孙碧恬<span class="muted">90</span></a>
+              <a class="tag" href="#">孙照琳<span class="muted">90</span></a>
+              <a class="tag" href="#">孟秋雨<span class="muted">90</span></a>
+              <a class="tag" href="#">孟姝岸<span class="muted">90</span></a>
+              <a class="tag" href="#">孟恬岸<span class="muted">90</span></a>
+              <a class="tag" href="#">宋峰志<span class="muted">90</span></a>
+              <a class="tag" href="#">宋明岱<span class="muted">90</span></a>
+              <a class="tag" href="#">宋明岸<span class="muted">90</span></a>
+              <a class="tag" href="#">宋星瑾<span class="muted">90</span></a>
+              <a class="tag" href="#">宋秋雨<span class="muted">90</span></a>
+              <a class="tag" href="#">宋姝岸<span class="muted">90</span></a>
+              <a class="tag" href="#">宋恬岸<span class="muted">90</span></a>
+              <a class="tag" href="#">宋弦洛<span class="muted">90</span></a>
+              <a class="tag" href="#">宋弦雨<span class="muted">90</span></a>
+              <a class="tag" href="#">宋沅素<span class="muted">90</span></a>
+              <a class="tag" href="#">尹群景<span class="muted">90</span></a>
+              <a class="tag" href="#">尹群智<span class="muted">90</span></a>
+              <a class="tag" href="#">尹翔照<span class="muted">90</span></a>
+              <a class="tag" href="#">尹恬善<span class="muted">90</span></a>
+              <a class="tag" href="#">尹秋月<span class="muted">90</span></a>
+              <a class="tag" href="#">崔景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">崔智翔<span class="muted">90</span></a>
+              <a class="tag" href="#">崔照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">崔洛笛<span class="muted">90</span></a>
+              <a class="tag" href="#">崔善恬<span class="muted">90</span></a>
+              <a class="tag" href="#">崔善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">崔景琳<span class="muted">90</span></a>
+              <a class="tag" href="#">崔紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">常景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">常智翔<span class="muted">90</span></a>
+              <a class="tag" href="#">常照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">常洛笛<span class="muted">90</span></a>
+              <a class="tag" href="#">常策清<span class="muted">90</span></a>
+              <a class="tag" href="#">常善恬<span class="muted">90</span></a>
+              <a class="tag" href="#">常善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">常惠琳<span class="muted">90</span></a>
+              <a class="tag" href="#">常景琳<span class="muted">90</span></a>
+              <a class="tag" href="#">常紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">庄景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">庄子弘<span class="muted">90</span></a>
+              <a class="tag" href="#">庄洛竹<span class="muted">90</span></a>
+              <a class="tag" href="#">庄策清<span class="muted">90</span></a>
+              <a class="tag" href="#">庄善如<span class="muted">90</span></a>
+              <a class="tag" href="#">庄善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">庄惠琳<span class="muted">90</span></a>
+              <a class="tag" href="#">庄景琳<span class="muted">90</span></a>
+              <a class="tag" href="#">庄紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">庞洛弦<span class="muted">90</span></a>
+              <a class="tag" href="#">庞素沅<span class="muted">90</span></a>
+              <a class="tag" href="#">康景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">康智翔<span class="muted">90</span></a>
+              <a class="tag" href="#">康照坤<span class="muted">90</span></a>
+              <a class="tag" href="#">康洛笛<span class="muted">90</span></a>
+              <a class="tag" href="#">康策清<span class="muted">90</span></a>
+              <a class="tag" href="#">康善恬<span class="muted">90</span></a>
+              <a class="tag" href="#">康善晴<span class="muted">90</span></a>
+              <a class="tag" href="#">康惠琳<span class="muted">90</span></a>
+              <a class="tag" href="#">康景琳<span class="muted">90</span></a>
+              <a class="tag" href="#">康紫清<span class="muted">90</span></a>
+              <a class="tag" href="#">廖峰照<span class="muted">90</span></a>
+              <a class="tag" href="#">廖姝碧<span class="muted">90</span></a>
+              <a class="tag" href="#">廖恬善<span class="muted">90</span></a>
+              <a class="tag" href="#">廖恬碧<span class="muted">90</span></a>
+              <a class="tag" href="#">张景翔<span class="muted">90</span></a>
+              <a class="tag" href="#">张洛笛<span class="muted">90</span></a>
+          </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <h4>起名服务</h4>
+      <a href="#">宝宝起名</a>
+      <a href="#">八字起名</a>
+      <a href="#">周易起名</a>
+      <a href="#">姓名测试打分</a>
+    </div>
+    <div class="footer-col">
+      <h4>起名工具</h4>
+      <a href="#">字库检索</a>
+      <a href="mingzi.html">名字大全</a>
+      <a href="#">重名查询</a>
+      <a href="zhishi.html">起名知识</a>
+      <a href="#">网站地图</a>
+    </div>
+    <div class="footer-col">
+      <h4>分类索引</h4>
+      <a href="zidian.html">汉字大全</a>
+      <a href="#">用字索引</a>
+      <a href="#">标签聚合</a>
+      <a href="#">小名乳名</a>
+      <a href="#">网名</a>
+      <a href="#">英文名</a>
+      <a href="gongsi.html">公司起名</a>
+      <a href="#">店铺起名</a>
+      <a href="#">商标起名</a>
+      <a href="xingshi.html">姓氏大全</a>
+      <a href="#">诗词起名</a>
+      <a href="shengxiao.html">生肖起名</a>
+      <a href="#">五行起名</a>
+      <a href="#">名字排行榜</a>
+    </div>
+    <div class="footer-col">
+      <h4>关于本站</h4>
+      <p class="muted">起名结果由本地字库与规则算法计算生成，属民俗文化参考，不构成命理结论或人生预测。所有结果可复现，不调用任何外部服务。</p>
+      <a href="about.html">方法与数据 →</a>
+    </div>
+  </div>
+  <div class="wrap copyright">
+    <span>© 2026 起名网</span>
+    <span class="muted">结果由本地算法生成，仅供参考，不构成命理结论</span>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="快捷入口">
+      <a href="#">
+      <b>宝</b><span>起名</span>
+    </a>
+      <a href="#">
+      <b>八</b><span>八字</span>
+    </a>
+      <a href="#">
+      <b>测</b><span>测名</span>
+    </a>
+      <a href="zhishi.html">
+      <b>知</b><span>知识</span>
+    </a>
+  </nav>
+
+<a class="fab" href="#" aria-label="立即起名"><b>名</b>立即起名</a>
+
+<script src="/assets/js/app.js"></script>
+</body>
+</html>
